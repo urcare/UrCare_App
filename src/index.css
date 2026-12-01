@@ -642,3 +642,29 @@
   .home-header { background: color-mix(in oklab, var(--background) 97%, transparent); }
   .app-topbar, .app-bottomnav { background: rgba(255, 255, 255, 0.98) !important; }
 }
+
+/* ---- iOS app: keep the UI clear of the status bar and home indicator ----
+   Only inside the iOS app: main.tsx adds .ios-app to <html> and
+   viewport-fit=cover to the viewport tag there, which makes the WebView's
+   safe-area insets readable as env(). Android and the website are unchanged. */
+.ios-app body { padding-top: env(safe-area-inset-top); }
+/* Solid strip behind the status bar (time, battery), so page content never
+   scrolls under it. Below the modals (z-50+), above the page bars (z-30/40). */
+.ios-app body::before {
+  content: ''; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top);
+  background: var(--background); z-index: 45; pointer-events: none;
+}
+/* Page-level sticky headers stick just below the status bar. */
+.ios-app .sticky.top-0:not(.fixed .sticky) { top: env(safe-area-inset-top); }
+/* Full-screen overlays, drawers and their corner buttons start below it. */
+.ios-app .fixed.inset-0, .ios-app .fixed.top-0 { padding-top: env(safe-area-inset-top); }
+.ios-app .fixed.inset-0 > .absolute.top-2 { top: calc(0.5rem + env(safe-area-inset-top)); }
+.ios-app .fixed.inset-0 > .absolute.top-3 { top: calc(0.75rem + env(safe-area-inset-top)); }
+.ios-app .fixed.inset-0 > .absolute.top-4 { top: calc(1rem + env(safe-area-inset-top)); }
+.ios-app .fixed.inset-0 > .absolute.top-5 { top: calc(1.25rem + env(safe-area-inset-top)); }
+.ios-app .fixed.inset-0 > .absolute.top-6 { top: calc(1.5rem + env(safe-area-inset-top)); }
+/* Top toasts and alerts. */
+.ios-app .fixed.top-4 { top: calc(1rem + env(safe-area-inset-top)); }
+.ios-app .fixed.top-20 { top: calc(5rem + env(safe-area-inset-top)); }
+/* The food scanner already pads its own header for the status bar. */
+.ios-app #food-scanner-camera-view { padding-top: 0; }
