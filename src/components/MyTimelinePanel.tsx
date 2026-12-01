@@ -8,6 +8,7 @@ import {
 import { ActivityLogEntry } from '../types';
 import { getActivityLog } from '../utils/supabase';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 
 /** Per-action accent — mirrors GitHub's own commit-graph convention of one
  *  colored dot per kind of change, so the eye can scan the shape of a day
@@ -78,7 +79,7 @@ interface MyTimelinePanelProps {
  *  written the moment the real action happened (see logActivity). */
 export const MyTimelinePanel: React.FC<MyTimelinePanelProps> = ({ isOpen, onClose, userId }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const [items, setItems] = useState<ActivityLogEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 

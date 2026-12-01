@@ -4,6 +4,7 @@ import { ArrowRight, X, Sparkles, Brain, Heart, CheckCircle2, AlertTriangle, Ale
 import { UserHealthProfile } from '../types';
 import { Logo } from './Logo';
 import { useLanguage, AppLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 
 interface BodyMapScreenProps {
   profile: UserHealthProfile;
@@ -167,7 +168,7 @@ const FACTOR_LABEL_HI: Record<string, string> = {
  *  here is a diagnosis, and unmatched regions are never invented as a
  *  concern just to fill space. */
 function computeRegionStatuses(profile: UserHealthProfile, language: AppLanguage): Record<string, RegionStatus> {
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const factorLabel = (f: string) => tr(f, FACTOR_LABEL_HI[f] || f);
   const conditions = new Set(profile.medicalConditions || []);
   const dd: any = profile.healthDeepDive || {};
@@ -292,7 +293,7 @@ function RegionCard({
 
 export const BodyMapScreen: React.FC<BodyMapScreenProps> = ({ profile, onNext }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const [selected, setSelected] = useState<SelectedRegion | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('organs');
 

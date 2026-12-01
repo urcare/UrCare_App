@@ -3,6 +3,7 @@ import { X, ShieldAlert, Stethoscope } from 'lucide-react';
 import { UserHealthProfile } from '../types';
 import { RiskAssessmentCard } from './RiskAssessmentCard';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 
 interface RiskAssessmentModalProps {
   isOpen: boolean;
@@ -18,7 +19,7 @@ export const RiskAssessmentModal: React.FC<RiskAssessmentModalProps> = ({
   onOpenDoctorConsult,
 }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   if (!isOpen) return null;
 
   return (

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { UserHealthProfile, UserAccount, MedicalReportAnalysis, FamilyMember } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 import { getFamilyMembers, getPatientTracker, savePatientTracker, getActiveDates, getDailyLog } from '../utils/supabase';
 import { FamilyViewSwitcher } from './FamilyViewSwitcher';
 
@@ -150,7 +151,7 @@ const dateOnly = (d: string | Date) => new Date(d).toISOString().slice(0, 10);
  *  patient_trackers, same shape as before. */
 export const TrackerModule: React.FC<TrackerModuleProps> = ({ profile, account, reports, onOpenReports }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const L = (pair: [string, string]) => tr(pair[0], pair[1]);
 
   const userId = profile.id || account.uid || 'guest';

@@ -6,6 +6,7 @@ import {
   sendFamilyCallCandidate, sendFamilyCallOffer,
 } from '../utils/supabase';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 
 interface FamilyCallModalProps {
   open: boolean;
@@ -38,7 +39,7 @@ function initials(name: string): string {
  *  signal is this same poll, not a phone-style ring. */
 export const FamilyCallModal: React.FC<FamilyCallModalProps> = ({ open, onClose, callId, person, mode }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
 
   const [phase, setPhase] = useState<'incoming' | 'connecting' | 'live' | 'ended' | 'failed'>(mode === 'incoming' ? 'incoming' : 'connecting');
   const [muted, setMuted] = useState(false);

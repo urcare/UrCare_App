@@ -4,6 +4,7 @@ import { ChatMessage } from '../types';
 import { getMyChatThread, sendMyChatMessage, markMyChatRead, pingMyChatTyping, getCareTeamPhone } from '../utils/supabase';
 import { openAttachment } from '../utils/openAttachment';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 
 /** Three dots rising/brightening in a staggered wave — the universal
  *  "someone is typing" glyph, styled closer to WhatsApp's own than a flat
@@ -55,7 +56,7 @@ function formatDayLabel(iso: string, tr: (en: string, hi: string) => string): st
  *  required) so a reply — and the typing indicator — show up live. */
 export const ChatPanel: React.FC<ChatPanelProps> = ({ isOpen, onClose, initialDraft }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(true);

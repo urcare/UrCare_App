@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { UserHealthProfile, UserAccount, Prescription, MedicalReportAnalysis, ActivityLogEntry, CareTeamStatus } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 import { RecommendationsView, REVERSAL_GOALS, DEFAULT_REVERSAL_GOAL, labelMinutes, categoryFor, STEP_CATEGORY_META, CATEGORY_GRADIENT } from './RecommendationsView';
 import { PlanSection } from './ReversalLibraryPanel';
 import { StreakWidget } from './StreakWidget';
@@ -144,7 +145,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   onOpenMoreMenu,
 }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   // Real notifications (prescriptions/reports/orders) — see NotificationsPanel.
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);

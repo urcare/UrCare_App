@@ -7,6 +7,7 @@ import { UserHealthProfile } from '../types';
 import { toDateKey } from './DailyCalendar';
 import { getActiveDates } from '../utils/supabase';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 
 interface StreakWidgetProps {
   profile: UserHealthProfile;
@@ -173,7 +174,7 @@ const StreakBar: React.FC<{ streak: number; onOpen: () => void }> = ({ streak, o
  *  switch to. */
 export const StreakWidget: React.FC<StreakWidgetProps> = ({ profile }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const userId = profile.id || '';
   const [expanded, setExpanded] = useState(false);
   const [markedDates, setMarkedDates] = useState<Set<string>>(new Set());

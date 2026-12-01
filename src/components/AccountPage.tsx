@@ -7,6 +7,7 @@ import {
 import { UserHealthProfile, UserAccount, MedicalReportAnalysis, Prescription } from '../types';
 import { ShareHealthModal } from './ShareHealthModal';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 import { updateAvatar, logActivity } from '../utils/supabase';
 import { StreakWidget } from './StreakWidget';
 import { MacroLogRow, BmiRangeBar, WaterIntakeRing } from './HealthCharts';
@@ -111,7 +112,7 @@ export const AccountPage: React.FC<AccountPageProps> = ({
   prescriptions = [],
 }) => {
   const { t, language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 import { FeedbackSubmission } from '../types';
 import { submitClinicalFeedback } from '../utils/supabase';
 
@@ -28,7 +29,7 @@ export const ClinicalFeedbackModal: React.FC<ClinicalFeedbackModalProps> = ({
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
 
   const [energyRating, setEnergyRating] = useState<number>(4);
   const [digestionRating, setDigestionRating] = useState<number>(4);

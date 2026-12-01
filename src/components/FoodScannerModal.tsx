@@ -9,6 +9,7 @@ import {
 import { MealItem, UserHealthProfile } from '../types';
 import { authedFetch } from '../utils/supabase';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 
 const MEAL_CATEGORY_LABEL_HI: Record<string, string> = {
   breakfast: 'नाश्ता',
@@ -49,7 +50,7 @@ export const FoodScannerModal: React.FC<FoodScannerModalProps> = ({
   const [scannedResult, setScannedResult] = useState<any | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
 
   // Live camera capture (real-time, not just a file picker)
   const [isCameraOpen, setIsCameraOpen] = useState(false);

@@ -9,6 +9,7 @@ import { calculateNutritionPlan } from '../utils/calculator';
 import { logActivity, authedFetch } from '../utils/supabase';
 import { LEGAL_PAGES, openExternalPage } from '../utils/externalPages';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -21,7 +22,8 @@ interface SettingsModalProps {
   onOpenAccountTab: () => void;
   onOpenReports: () => void;
   onOpenOrders: () => void;
-  onOpenDoctorConsult: () => void;
+  /** Not passed in the iOS wellness edition: Help & Support opens the support page instead. */
+  onOpenDoctorConsult?: () => void;
   onLogOut: () => void;
   /** Called right after the account was deleted — signs out immediately,
    *  with no "are you sure?" step (there is no account left to stay in). */
@@ -133,7 +135,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onAccountDeleted,
 }) => {
   const { language, setLanguage } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
 
   const [weightInput, setWeightInput] = useState(profile.currentWeightKg.toString());
   const [isSaving, setIsSaving] = useState(false);
@@ -440,7 +442,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               icon={HelpCircle}
               title={tr('Help & Support', 'सहायता व समर्थन')}
               subtitle={tr('Get help or contact us', 'सहायता पाएं या हमसे संपर्क करें')}
-              onClick={() => { onOpenDoctorConsult(); onClose(); }}
+              onClick={() => { if (onOpenDoctorConsult) onOpenDoctorConsult(); else void openExternalPage('/support.html'); onClose(); }}
             />
             <ExpandableRow
               icon={Info}

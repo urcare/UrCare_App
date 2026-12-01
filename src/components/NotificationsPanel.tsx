@@ -5,6 +5,7 @@ import { X, Bell, FileText, Pill, Package, CheckCheck, ClipboardCheck } from 'lu
 import { AppNotification } from '../types';
 import { getNotifications, markAllNotificationsRead, markNotificationRead } from '../utils/supabase';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 import { AnimatedListItem } from './magicui/animated-list';
 
 const ICONS: Record<AppNotification['type'], React.ComponentType<{ className?: string }>> = {
@@ -53,7 +54,7 @@ interface NotificationsPanelProps {
  *  rather than guessing a navigation target. */
 export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ isOpen, onClose, onUnreadCountChange }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const [items, setItems] = useState<AppNotification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 

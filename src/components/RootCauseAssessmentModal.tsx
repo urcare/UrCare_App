@@ -9,6 +9,7 @@ import {
 import { RootCauseAssessmentData, UserHealthProfile } from '../types';
 import { playClickSound, playScrollTickSound, playSuccessChime, setSoundEnabled, getSoundEnabled } from '../utils/soundEffects';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 
 /** Hindi display labels for every ChipToggle/select option value used across
  *  the 22 modules — the English string stays the stored value (it's what
@@ -671,7 +672,7 @@ export const RootCauseAssessmentModal: React.FC<RootCauseAssessmentModalProps> =
   onSaveAssessment,
 }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const [soundOn, setSoundOn] = useState(getSoundEnabled());
   const [activeSection, setActiveSection] = useState(1);
   const [submitted, setSubmitted] = useState(false);

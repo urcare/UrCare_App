@@ -3,6 +3,7 @@ import {
   X, ShieldCheck, RefreshCw, Lock, User, Mail, AlertCircle, ArrowRight
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 import { playClickSound, playSuccessChime } from '../utils/soundEffects';
 import { Capacitor } from '@capacitor/core';
 import { LEGAL_PAGES, openExternalPage } from '../utils/externalPages';
@@ -21,7 +22,7 @@ interface AuthScreenProps {
 
 export const AuthScreen: React.FC<AuthScreenProps> = ({ externalError }) => {
   const { language, setLanguage } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const [authModal, setAuthModal] = useState<'signin' | 'signup' | null>(null);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);

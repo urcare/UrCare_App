@@ -15,6 +15,7 @@ import { BorderBeam } from './magicui/border-beam';
 import { getMyReports, getPaymentQrSettings, saveOrderAndReceiptToSupabase, AccessStatus } from '../utils/supabase';
 import { compressImageToDataUrl } from '../utils/compressImage';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording, doctorServicesEnabled } from './iosEdition';
 
 export const APP_ACCESS_PRODUCT_ID = 'prod_app_access';
 
@@ -85,7 +86,7 @@ interface AccessFlowProps {
  *  share option and the doctor's contact. */
 export const AccessFlow: React.FC<AccessFlowProps> = ({ profile, account, status, onRefresh, onSignOut }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const [reports, setReports] = useState<MedicalReportAnalysis[] | null>(null);
   const [step, setStep] = useState<'report' | 'paywall'>('report');
 
@@ -370,7 +371,7 @@ const Paywall: React.FC<{
             <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md"><Stethoscope className="w-5 h-5" /></span>
             <div>
               <div className="text-sm font-black text-zinc-900">{tr('Talk to our doctor', 'हमारे डॉक्टर से बात करें')}</div>
-              <div className="text-[11px] font-semibold text-zinc-500">{DOCTOR.name} · UrCare</div>
+              <div className="text-[11px] font-semibold text-zinc-500">{doctorServicesEnabled ? `${DOCTOR.name} · UrCare` : tr('UrCare support', 'UrCare सहायता')}</div>
             </div>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2">

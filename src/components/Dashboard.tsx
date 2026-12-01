@@ -35,6 +35,7 @@ import { trackPageView } from '../utils/analytics';
 import { calculateNutritionPlan } from '../utils/calculator';
 import { labelMinutes } from './RecommendationsView';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording, doctorServicesEnabled } from './iosEdition';
 import { lazyComponent, PageLoader, prefetchLazyParts } from '../utils/lazyComponent';
 
 // Loaded only when first opened (smaller, faster app start).
@@ -68,7 +69,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onResetOnboarding,
 }) => {
   const { t, language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
 
   // Navigation Tabs — 'profile' is Home (the default/main summary screen),
   // 'plan' is the full Daily Plan timeline, 'premium' is UrCare Camera (the
@@ -129,7 +130,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
     // Not a tab — opens the Doctor Consult modal directly (see the drawer's
     // onClick). Used to be its own persistent sidebar card; moved in here to
     // declutter the sidebar.
-    { id: 'doctor_hotline' as const, label: tr('Doctor Hotline', 'डॉक्टर हॉटलाइन'), icon: Stethoscope },
+    // Not shown in the iOS wellness edition (see components/iosEdition.ts).
+    ...(doctorServicesEnabled ? [{ id: 'doctor_hotline' as const, label: tr('Doctor Hotline', 'डॉक्टर हॉटलाइन'), icon: Stethoscope }] : []),
     // Not a tab — opens the app-feedback form (what helps / what is missing).
     { id: 'app_feedback' as const, label: tr('Give Feedback', 'प्रतिक्रिया दें'), icon: MessageSquareHeart },
     // Not a tab — brings the UrCare Buddy back if it was hidden.
@@ -188,7 +190,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const refreshAccountData = () => {
     if (!account?.uid) return;
     getMyOrders(account.uid).then(setUserOrders).catch(() => {});
-    getMyPrescriptions(account.uid).then(setPrescriptions).catch(() => {});
+    if (doctorServicesEnabled) getMyPrescriptions(account.uid).then(setPrescriptions).catch(() => {});
     getMyReports(account.uid).then(setMyReports).catch(() => {});
   };
 
@@ -448,6 +450,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
     setDoctorConsultReason(finalReason);
     setIsDoctorConsultOpen(true);
   };
+  // Undefined in the iOS wellness edition, so every "Doctor Review" /
+  // consult button stays hidden there (see components/iosEdition.ts).
+  const openDoctorConsult = doctorServicesEnabled ? handleOpenDoctorConsult : undefined;
 
   // Consultation queue popup — a real-time-feeling alert that shows up
   // no matter which tab is open (not just while the Doctor Consult modal
@@ -460,7 +465,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const prevQueueStateRef = useRef<{ status: string; position: number } | null>(null);
 
   useEffect(() => {
-    if (!account?.uid) return;
+    if (!account?.uid || !doctorServicesEnabled) return;
     let cancelled = false;
 
     const poll = () => {
@@ -1132,7 +1137,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         key={report.id || idx}
                         report={report}
                         onReupload={() => setIsHealthReportOpen(true)}
-                        onRequestDoctorReview={() => handleOpenDoctorConsult('Review my uploaded lab report and calibrate medications')}
+                        onRequestDoctorReview={openDoctorConsult ? () => openDoctorConsult('Review my uploaded lab report and calibrate medications') : undefined}
                         onDelete={() => handleDeleteReport(report.id, report.reportName)}
                         onSaveReportText={report.id ? (text) => handleSaveReportText(report.id!, report.reportName, text) : undefined}
                         userName={profile.name || account.displayName || 'Member'}
@@ -1156,7 +1161,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   reports={reportsToShow}
                   userName={profile.name || account.displayName || 'Member'}
                   onReupload={() => setIsHealthReportOpen(true)}
-                  onRequestDoctorReview={() => handleOpenDoctorConsult('Review my uploaded lab report and calibrate medications')}
+                  onRequestDoctorReview={openDoctorConsult ? () => openDoctorConsult('Review my uploaded lab report and calibrate medications') : undefined}
                   onDelete={handleDeleteReport}
                   onSaveReportText={handleSaveReportText}
                 />
@@ -1239,7 +1244,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             refreshAccountData();
           }}
           onDeleteReport={handleDeleteReport}
-          onRequestDoctorReview={handleOpenDoctorConsult}
+          onRequestDoctorReview={openDoctorConsult}
           onSaveReportText={handleSaveReportText}
           userAccount={account}
         />
@@ -1255,7 +1260,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           onOpenAccountTab={() => setActiveTab('account')}
           onOpenReports={() => setActiveTab('reports')}
           onOpenOrders={() => setIsMyOrdersOpen(true)}
-          onOpenDoctorConsult={() => handleOpenDoctorConsult()}
+          onOpenDoctorConsult={openDoctorConsult ? () => openDoctorConsult() : undefined}
           onLogOut={() => { setIsSettingsOpen(false); setShowLogoutConfirm(true); }}
           onAccountDeleted={() => { setIsSettingsOpen(false); handleLogout(); }}
         />
@@ -1280,7 +1285,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
       <AppFeedbackModal isOpen={isAppFeedbackOpen} onClose={() => setIsAppFeedbackOpen(false)} />
 
-      {isDoctorConsultOpen && (
+      {doctorServicesEnabled && isDoctorConsultOpen && (
         <DoctorConsultModal
           isOpen={isDoctorConsultOpen}
           onClose={() => setIsDoctorConsultOpen(false)}
@@ -1321,7 +1326,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           isOpen={isRiskAssessmentOpen}
           onClose={() => setIsRiskAssessmentOpen(false)}
           profile={profile}
-          onOpenDoctorConsult={handleOpenDoctorConsult}
+          onOpenDoctorConsult={openDoctorConsult}
         />
       )}
 

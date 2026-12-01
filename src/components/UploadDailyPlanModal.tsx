@@ -5,6 +5,7 @@ import { X, Upload, FileText, Check, AlertCircle, RefreshCw, CalendarClock, Spar
 import { uploadCustomDailyPlan, saveMergedDailyPlan, CustomDailyPlanResult, DailyPlanSectionInput } from '../utils/supabase';
 import { renderPdfPagesToImages, getPdfPageCount } from '../utils/pdfToImages';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 import { playClickSound, playSuccessChime } from '../utils/soundEffects';
 
 interface UploadDailyPlanModalProps {
@@ -53,7 +54,7 @@ interface PdfProgress {
  *  doctor's printout, just less ideally than the native path. */
 export const UploadDailyPlanModal: React.FC<UploadDailyPlanModalProps> = ({ isOpen, onClose, onUploaded, dependentId }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [fileBase64, setFileBase64] = useState<string | null>(null);

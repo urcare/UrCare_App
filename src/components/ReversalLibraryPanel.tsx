@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { FileText, ChevronDown, Search, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 
 /** One row of the static reversal-plan content (see reversal_plan_sections in
  *  the DB). A row with no timeLabel is reference material, not a scheduled
@@ -90,7 +91,7 @@ interface ReversalLibraryPanelProps {
  *  so it's always in view without needing a menu to reach it. */
 export const ReversalLibraryPanel: React.FC<ReversalLibraryPanelProps> = ({ sections, isDark = false }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const [refSearch, setRefSearch] = useState('');
   const [expandedCategories, toggleCategory] = useToggleSet();
   const [expandedItems, toggleItem] = useToggleSet();

@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import { playScrollTickSound, playClickSound } from '../utils/soundEffects';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 
 interface WheelPickerProps {
   items: { label: string; value: number | string; sublabel?: string }[];
@@ -25,7 +26,7 @@ export const WheelPicker: React.FC<WheelPickerProps> = ({
   isDark = true,
 }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const containerRef = useRef<HTMLDivElement>(null);
   const isScrollingRef = useRef(false);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);

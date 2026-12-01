@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Star, Send, RefreshCw, CheckCircle2, MessageSquareHeart } from 'lucide-react';
 import { submitAppFeedback } from '../utils/supabase';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 
 interface AppFeedbackModalProps {
   isOpen: boolean;
@@ -29,7 +30,7 @@ const HELPING: { id: 'yes' | 'somewhat' | 'no'; label: [string, string] }[] = [
  *  tab. Separate from the per-cycle clinical check-in. */
 export const AppFeedbackModal: React.FC<AppFeedbackModalProps> = ({ isOpen, onClose }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
 
   const [rating, setRating] = useState(0);
   const [isHelping, setIsHelping] = useState<'yes' | 'somewhat' | 'no' | ''>('');

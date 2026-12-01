@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { Order } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 import { updateOrderPayment } from '../utils/supabase';
 import { compressImageToDataUrl } from '../utils/compressImage';
 import { openAttachment } from '../utils/openAttachment';
@@ -33,7 +34,7 @@ export const MyOrdersModal: React.FC<MyOrdersModalProps> = ({
   inline,
 }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   // Orders whose screenshot was re-uploaded in this session (after an admin
   // rejected the first one) — shown as pending again without a refetch.
   const [reuploaded, setReuploaded] = useState<Record<string, string>>({});

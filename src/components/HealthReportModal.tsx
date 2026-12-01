@@ -5,6 +5,7 @@ import { ReportUploader } from './ReportUploader';
 import { ReportPhotoViewer } from './ReportPhotoViewer';
 import { playClickSound, playSuccessChime } from '../utils/soundEffects';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 
 interface HealthReportModalProps {
   isOpen: boolean;
@@ -44,7 +45,7 @@ export const HealthReportModal: React.FC<HealthReportModalProps> = ({
   userAccount,
 }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
 
   // Merge the "currently active" report into the full history (deduped by
   // id) and sort newest-first — this IS the real, complete submission log,

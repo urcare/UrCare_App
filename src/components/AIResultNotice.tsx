@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Flag, Check } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 import { authedFetch } from '../utils/supabase';
 
 /** Shown under every AI-generated result. Two store requirements in one:
@@ -10,7 +11,7 @@ import { authedFetch } from '../utils/supabase';
  *  via /api/ai-feedback. */
 export const AIResultNotice: React.FC<{ feature: 'report' | 'food' | 'plan' | 'step_review' }> = ({ feature }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const [isReporting, setIsReporting] = useState(false);
   const [reason, setReason] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');

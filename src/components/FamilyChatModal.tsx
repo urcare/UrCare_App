@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Send, RefreshCw, CheckCheck, MessageCircleMore, Phone } from 'lucide-react';
 import { FamilyChatMessage, FamilyPerson, getFamilyChatMessages, sendFamilyChatMessage } from '../utils/supabase';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 
 interface FamilyChatModalProps {
   open: boolean;
@@ -32,7 +33,7 @@ function formatDayLabel(iso: string, tr: (en: string, hi: string) => string): st
  *  needed, same pattern as the Care Team chat. */
 export const FamilyChatModal: React.FC<FamilyChatModalProps> = ({ open, onClose, threadId, person, onCall }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
 
   const [messages, setMessages] = useState<FamilyChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(true);

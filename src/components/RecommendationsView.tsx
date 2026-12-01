@@ -15,6 +15,7 @@ import {
 import { UserHealthProfile, Prescription, CustomPlanStep, FamilyMember } from '../types';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 import { DailyCalendar, toDateKey } from './DailyCalendar';
 import { PlanSection, ReversalLibraryPanel } from './ReversalLibraryPanel';
 import { WeeklyUpdatesPanel } from './WeeklyUpdatesPanel';
@@ -205,7 +206,7 @@ export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const { t, language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const userId = profile.id || '';
 
   // "Viewing as" a family member — see FamilyViewSwitcher. activeDependentId

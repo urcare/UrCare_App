@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { MedicalReportAnalysis } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording, doctorServicesEnabled } from './iosEdition';
 import { VerifiedSeal, REVIEWING_DOCTOR_NAME } from './VerifiedStamp';
 
 interface ReportPhotoViewerProps {
@@ -47,7 +48,7 @@ export const ReportPhotoViewer: React.FC<ReportPhotoViewerProps> = ({
   const [isSavingText, setIsSavingText] = useState(false);
   const isDark = theme === 'dark';
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const resolvedUserName = userName || tr('Member Patient', 'सदस्य रोगी');
 
   const handleSaveText = async () => {
@@ -240,7 +241,13 @@ export const ReportPhotoViewer: React.FC<ReportPhotoViewerProps> = ({
                   (lab_reports.admin_reviewed) does the doctor's seal show; until
                   then it's labelled as an AI analysis. */}
               <div className="mt-6 pt-4 border-t border-zinc-200 flex items-center justify-between gap-3">
-                {report.adminReviewed ? (
+                {report.adminReviewed && !doctorServicesEnabled ? (
+                  // iOS wellness edition (components/iosEdition.ts): no doctor seal or name.
+                  <div className="text-[10px] text-zinc-500">
+                    <span className="font-bold text-zinc-800 block">{tr('Reviewed by the UrCare team', 'UrCare टीम ने देख लिया है')}</span>
+                    {tr('General wellness information, not a medical diagnosis.', 'सामान्य वेलनेस जानकारी, मेडिकल निदान नहीं।')}
+                  </div>
+                ) : report.adminReviewed ? (
                   <div className="flex items-center gap-3 min-w-0">
                     <VerifiedSeal size={72} />
                     <div className="min-w-0">

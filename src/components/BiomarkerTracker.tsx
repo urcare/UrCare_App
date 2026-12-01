@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { HeartPulse, Pencil, Check, X, ScanLine } from 'lucide-react';
 import { UserHealthProfile, MedicalReportAnalysis } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 import { useBiomarkerVitals, VitalStatus, VITAL_STATUS_COLOR, VITAL_STATUS_LABEL } from '../hooks/useBiomarkerVitals';
 
 // ---------------------------------------------------------------------------
@@ -56,7 +57,7 @@ interface BiomarkerTrackerProps {
  *  every other module (onboarding, the assessment, reports) sees too. */
 export const BiomarkerTracker: React.FC<BiomarkerTrackerProps> = ({ profile, reports, onUpdateProfile, title, className }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
 
   const {
     vitals, editingVital, editValue, setEditValue, isSavingVital,

@@ -11,6 +11,7 @@ import { ReportPhotoViewer } from './ReportPhotoViewer';
 import { Language, translations } from '../utils/translations';
 import { playClickSound, playSuccessChime } from '../utils/soundEffects';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 import { authedFetch } from '../utils/supabase';
 
 interface ReportUploaderProps {
@@ -42,7 +43,7 @@ export const ReportUploader: React.FC<ReportUploaderProps> = ({
   const { language: globalLanguage } = useLanguage();
   const lang2: Language = lang || globalLanguage;
   const t = translations[lang2] || translations.en;
-  const tr = (en: string, hi: string) => (lang2 === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(lang2 === 'hi' ? hi : en);
 
   // 2 Modes: 'upload' | 'text' (Edit)
   const [inputMode, setInputMode] = useState<'upload' | 'text'>('upload');

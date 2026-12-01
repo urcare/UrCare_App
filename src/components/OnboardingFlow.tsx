@@ -15,6 +15,7 @@ import { calculateNutritionPlan } from '../utils/calculator';
 import { getCachedAccountState, saveAccountState } from '../utils/accountState';
 import { signOutUser } from '../utils/supabase';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 import { WheelPicker } from './WheelPicker';
 import { RulerWheelPicker } from './RulerWheelPicker';
 import { Logo } from './Logo';
@@ -113,7 +114,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete, onOp
   /** tr(english, hindi) — inline bilingual text, used throughout this file
    *  instead of a separate key-based dictionary so every string's Hindi
    *  translation sits right next to the English it replaces. */
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
 
   // Total Onboarding Steps
   const TOTAL_QUESTIONS_COUNT = 24;

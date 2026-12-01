@@ -5,6 +5,7 @@ import {
 import { UserHealthProfile } from '../types';
 import { Logo } from './Logo';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 
 interface WowCelebrationProps {
   profile: UserHealthProfile;
@@ -18,7 +19,7 @@ interface WowCelebrationProps {
  *  playful animation here on purpose. */
 export const WowCelebration: React.FC<WowCelebrationProps> = ({ profile, onEnterDashboard }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
 
   const { calculatedPlan, currentWeightKg = 74, heightCm = 172, age = 29 } = profile || {};
   const rawBmi = calculatedPlan?.bmi ?? (heightCm ? currentWeightKg / Math.pow(heightCm / 100, 2) : 24.2);

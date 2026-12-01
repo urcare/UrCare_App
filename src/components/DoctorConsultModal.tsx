@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 import { UserHealthProfile, DoctorContact, QueueEntry } from '../types';
 import { getDoctors, joinQueue, getMyQueueEntry, cancelMyQueueEntry } from '../utils/supabase';
 
@@ -24,7 +25,7 @@ export const DoctorConsultModal: React.FC<DoctorConsultModalProps> = ({
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const [doctors, setDoctors] = useState<DoctorContact[]>([]);
   const [loading, setLoading] = useState(true);
 

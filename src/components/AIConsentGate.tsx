@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 import { AIConsentRequest, onAIConsentRequest, saveAIConsent } from '../utils/aiConsent';
 import { LEGAL_PAGES, openExternalPage } from '../utils/externalPages';
 
@@ -8,7 +9,7 @@ import { LEGAL_PAGES, openExternalPage } from '../utils/externalPages';
  *  service" permission prompt whenever ensureAIConsent() asks for it. */
 export const AIConsentGate: React.FC = () => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const [pending, setPending] = useState<AIConsentRequest[]>([]);
 
   useEffect(() => onAIConsentRequest((request) => setPending((prev) => [...prev, request])), []);

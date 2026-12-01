@@ -4,6 +4,7 @@ import { UserHealthProfile, GenderType, GoalType, ActivityLevel, GoalPace } from
 import { calculateNutritionPlan } from '../utils/calculator';
 import { logActivity } from '../utils/supabase';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 
 interface EditHealthProfileModalProps {
   isOpen: boolean;
@@ -179,7 +180,7 @@ export const EditHealthProfileModal: React.FC<EditHealthProfileModalProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
 
   if (!isOpen) return null;
 

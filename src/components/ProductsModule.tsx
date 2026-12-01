@@ -9,6 +9,7 @@ import { MyOrdersModal } from './MyOrdersModal';
 import { Product, PackOption, CartItem, ShippingAddress, Order, UserAccount } from '../types';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording, doctorServicesEnabled } from './iosEdition';
 import { saveOrderAndReceiptToSupabase, getProducts, getPaymentQrSettings, getMyOrders, checkStoreCoupon, getReferralStatus, ReferralStatus, getRazorpayEnabled, startRazorpayCheckout, verifyRazorpayPayment } from '../utils/supabase';
 import { STORE_TREATMENTS, TREATMENT_CORE_FEATURES, TREATMENT_CONTACT, TREATMENT_FOOTNOTE } from '../data/storeTreatments';
 import { getCachedAccountState, saveAccountState } from '../utils/accountState';
@@ -72,7 +73,7 @@ export const ProductsModule: React.FC<ProductsModuleProps> = ({
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
 
   const [products, setProductsRaw] = useState<Product[]>([]);
   // The app-unlock "product" is paid on the paywall, never sold in the store.
@@ -508,8 +509,10 @@ export const ProductsModule: React.FC<ProductsModuleProps> = ({
   // Treatment · Meds · Kits first (as on urcare.org); any older category is
   // shown only while some product still uses it.
   const categories = [
-    { id: 'treatment', label: tr('Treatment', 'ट्रीटमेंट') },
-    { id: 'meds', label: tr('Meds', 'दवाइयाँ') },
+    // The care programs (Treatment) are not shown in the iOS wellness
+    // edition, and its Meds shelf is labelled Herbal (see components/iosEdition.ts).
+    ...(doctorServicesEnabled ? [{ id: 'treatment', label: tr('Treatment', 'ट्रीटमेंट') }] : []),
+    { id: 'meds', label: doctorServicesEnabled ? tr('Meds', 'दवाइयाँ') : tr('Herbal', 'हर्बल') },
     { id: 'kits', label: tr('Kits', 'किट्स') },
     ...legacyCategories.filter((c) => products.some((p) => p.category === c.id)),
   ];

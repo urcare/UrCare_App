@@ -5,6 +5,7 @@ import { X, FileText, History } from 'lucide-react';
 import { ActivityLogEntry, MedicalReportAnalysis } from '../types';
 import { getActivityLog } from '../utils/supabase';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 import { ACTION_META, dayLabel, clockTime } from './MyTimelinePanel';
 import { ReportPhotoViewer } from './ReportPhotoViewer';
 
@@ -68,7 +69,7 @@ export const ReportTimeline: React.FC<ReportTimelineProps> = ({
   userId, reports, userName, onReupload, onRequestDoctorReview, onDelete, onSaveReportText,
 }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const [items, setItems] = useState<ActivityLogEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [openEntry, setOpenEntry] = useState<ActivityLogEntry | null>(null);

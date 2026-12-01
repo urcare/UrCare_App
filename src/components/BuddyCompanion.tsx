@@ -4,6 +4,7 @@ import { Lottie as DotLottieReact } from './Lottie';
 import confetti from 'canvas-confetti';
 import { X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { iosWording } from './iosEdition';
 
 // UrCare Buddy animations from LottieFiles (Lottie Simple License):
 // "cute girl smiling", "Girl giving thumbs up" and "Walking girl" by Pyoconosuke.
@@ -55,7 +56,7 @@ const SPEED = 160; // px per second while walking
  *  something good happens and looks down when the tracker shows trouble. */
 export const BuddyCompanion: React.FC<{ page: string }> = ({ page }) => {
   const { language } = useLanguage();
-  const tr = (en: string, hi: string) => (language === 'hi' ? hi : en);
+  const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
   const [hidden, setHidden] = useState(() => {
     // The old setting hid the Buddy forever — forget it.
     try { localStorage.removeItem('urcare_buddy_hidden'); } catch {}
