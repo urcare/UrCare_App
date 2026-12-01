@@ -647,15 +647,22 @@
    Only inside the iOS app: main.tsx adds .ios-app to <html> and
    viewport-fit=cover to the viewport tag there, which makes the WebView's
    safe-area insets readable as env(). Android and the website are unchanged. */
-.ios-app body { padding-top: env(safe-area-inset-top); }
+/* The app's own page headers (home, and the other tabs) reach up behind the
+   status bar: a transparent top border as tall as it, painted with the
+   header's own background, so the buttons sit just below it. */
+.ios-app .app-topbar, .ios-app .home-header { border-top: env(safe-area-inset-top) solid transparent; }
+/* Screens without such a header (sign-in, onboarding, activation...) start
+   below the status bar. On iPad width the tabs' top bar is hidden. */
+.ios-app body:not(:has(.app-topbar, .home-header)) #root { padding-top: env(safe-area-inset-top); }
+@media (min-width: 768px) {
+  .ios-app body:not(:has(.home-header)) #root { padding-top: env(safe-area-inset-top); }
+}
 /* Solid strip behind the status bar (time, battery), so page content never
    scrolls under it. Below the modals (z-50+), above the page bars (z-30/40). */
 .ios-app body::before {
   content: ''; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top);
   background: var(--background); z-index: 45; pointer-events: none;
 }
-/* Page-level sticky headers stick just below the status bar. */
-.ios-app .sticky.top-0:not(.fixed .sticky) { top: env(safe-area-inset-top); }
 /* Full-screen overlays, drawers and their corner buttons start below it. */
 .ios-app .fixed.inset-0, .ios-app .fixed.top-0 { padding-top: env(safe-area-inset-top); }
 .ios-app .fixed.inset-0 > .absolute.top-2 { top: calc(0.5rem + env(safe-area-inset-top)); }
