@@ -322,6 +322,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [isMyOrdersOpen, setIsMyOrdersOpen] = useState(false);
   const [isDoctorConsultOpen, setIsDoctorConsultOpen] = useState(false);
   const [isAppFeedbackOpen, setIsAppFeedbackOpen] = useState(false);
+  // A tapped weekly message opens the feedback form or the tracker.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const target = (e as CustomEvent).detail;
+      if (target === 'feedback') setIsAppFeedbackOpen(true);
+      else if (target === 'tracker') setActiveTab('tracker');
+    };
+    window.addEventListener('urcare:open-screen', onOpen);
+    return () => window.removeEventListener('urcare:open-screen', onOpen);
+  }, []);
   const [doctorConsultReason, setDoctorConsultReason] = useState<string>('');
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);

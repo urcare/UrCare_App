@@ -18,6 +18,8 @@ const MEAL_CATEGORY_LABEL_HI: Record<string, string> = {
   snack: 'नाश्ता (स्नैक)',
 };
 
+type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+
 interface FoodScannerModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -49,6 +51,12 @@ export const FoodScannerModal: React.FC<FoodScannerModalProps> = ({
   const [isScanning, setIsScanning] = useState(false);
   const [scannedResult, setScannedResult] = useState<any | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Advice per meal slot for the scanned meal: the same plate is rated and
+  // swapped differently at breakfast, lunch, dinner or as a snack.
+  const [slotAdvice, setSlotAdvice] = useState<Partial<Record<MealSlot, any>>>({});
+  const [slotLoading, setSlotLoading] = useState<MealSlot | null>(null);
+  const [slotError, setSlotError] = useState<string | null>(null);
+  const slotRequest = useRef(0); // only the latest tap may update the screen
   const { language } = useLanguage();
   const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
 
@@ -135,6 +143,67 @@ export const FoodScannerModal: React.FC<FoodScannerModalProps> = ({
     }
   };
 
+  const profileForAI = profile
+    ? {
+        goal: profile.goal,
+        gender: profile.gender,
+        age: profile.age,
+        dietaryPreference: profile.dietaryPreference,
+        medicalConditions: profile.medicalConditions,
+        calculatedPlan: profile.calculatedPlan,
+      }
+    : undefined;
+
+  const handleSelectSlot = async (slot: MealSlot) => {
+    setCategory(slot);
+    if (!scannedResult) return;
+    const request = ++slotRequest.current;
+    setSlotError(null);
+    if (slotAdvice[slot]) { setSlotLoading(null); return; }
+    setSlotLoading(slot);
+    try {
+      const res = await authedFetch('/api/analyze-food/slot', {
+        method: 'POST',
+        body: JSON.stringify({
+          meal: {
+            name: scannedResult.name || description,
+            description,
+            servingSize: scannedResult.servingSize,
+            calories: scannedResult.calories,
+            protein: scannedResult.protein,
+            carbs: scannedResult.carbs,
+            fats: scannedResult.fats,
+            fiber: scannedResult.fiber,
+          },
+          mealCategory: slot,
+          language,
+          profile: profileForAI,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (request !== slotRequest.current) return;
+      if (!res.ok || !data.suitability) throw new Error('no advice');
+      setSlotAdvice((prev) => ({ ...prev, [slot]: data }));
+    } catch (err) {
+      if (request !== slotRequest.current) return;
+      console.error('Meal slot advice failed:', err);
+      setSlotError(tr('Could not check this meal for the selected time.', 'चुने गए समय के लिए इस भोजन की जांच नहीं हो सकी।'));
+    } finally {
+      if (request === slotRequest.current) setSlotLoading(null);
+    }
+  };
+
+  const clearResult = () => {
+    slotRequest.current++;
+    setScannedResult(null);
+    setSlotAdvice({});
+    setSlotLoading(null);
+    setSlotError(null);
+  };
+
+  // What's shown for the selected slot; undefined while it is being checked.
+  const advice = slotAdvice[category];
+
   const handleAnalyzeFood = async () => {
     if (!description.trim() && !selectedImage) {
       setError(tr('Please type your meal description or upload a food photo.', 'कृपया अपने भोजन का विवरण लिखें या भोजन की फोटो अपलोड करें।'));
@@ -157,16 +226,7 @@ export const FoodScannerModal: React.FC<FoodScannerModalProps> = ({
           imageBase64: selectedImage,
           mealCategory: category,
           language,
-          profile: profile
-            ? {
-                goal: profile.goal,
-                gender: profile.gender,
-                age: profile.age,
-                dietaryPreference: profile.dietaryPreference,
-                medicalConditions: profile.medicalConditions,
-                calculatedPlan: profile.calculatedPlan,
-              }
-            : undefined,
+          profile: profileForAI,
         }),
       });
 
@@ -201,6 +261,8 @@ export const FoodScannerModal: React.FC<FoodScannerModalProps> = ({
         return;
       }
 
+      setSlotAdvice({ [category]: data });
+      setSlotError(null);
       setScannedResult(data);
       const sc = Number(data.score);
       if (data.suitability === 'avoid' || (sc && sc <= 4)) buddyReact('sad', tr('This plate may raise your sugar — try the swaps 👇', 'यह खाना शुगर बढ़ा सकता है — नीचे के विकल्प देखें 👇'));
@@ -232,7 +294,7 @@ export const FoodScannerModal: React.FC<FoodScannerModalProps> = ({
     };
 
     onAddMeal(newMeal);
-    setScannedResult(null);
+    clearResult();
     setDescription('');
     setSelectedImage(null);
     onClose();
@@ -339,7 +401,8 @@ export const FoodScannerModal: React.FC<FoodScannerModalProps> = ({
               <button
                 key={cat}
                 type="button"
-                onClick={() => setCategory(cat)}
+                onClick={() => handleSelectSlot(cat)}
+                disabled={isScanning}
                 className={`py-1.5 capitalize rounded-lg font-semibold transition-all ${
                   category === cat ? 'bg-emerald-500 text-white' : 'text-zinc-500 hover:text-zinc-900'
                 }`}
@@ -464,27 +527,39 @@ export const FoodScannerModal: React.FC<FoodScannerModalProps> = ({
           /* Scanned Result View */
           <div className="space-y-4">
             {/* AI Suitability Verdict — personalized to this user's health profile */}
-            {scannedResult.suitability && (() => {
+            {slotLoading === category && (
+              <div className="flex items-center justify-center gap-2 p-5 rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold">
+                <RefreshCw className="w-4 h-4 animate-spin" />
+                <span>{tr(`Checking this meal for ${category}...`, `${MEAL_CATEGORY_LABEL_HI[category]} के हिसाब से जांच हो रही है...`)}</span>
+              </div>
+            )}
+            {slotError && !advice && slotLoading !== category && (
+              <div className="flex items-center justify-between gap-2 p-3 rounded-2xl border border-rose-200 bg-rose-50 text-rose-700 text-xs">
+                <span>{slotError}</span>
+                <button type="button" onClick={() => handleSelectSlot(category)} className="shrink-0 px-3 py-1.5 rounded-lg bg-white border border-rose-200 font-bold cursor-pointer">{tr('Try again', 'फिर कोशिश करें')}</button>
+              </div>
+            )}
+            {advice?.suitability && (() => {
               const verdictStyles: Record<string, { label: string; classes: string; icon: string }> = {
                 good: { label: tr('Good For You', 'आपके लिए अच्छा'), classes: 'bg-emerald-50 border-emerald-200 text-emerald-700', icon: '✅' },
                 moderate: { label: tr('Okay In Moderation', 'सीमित मात्रा में ठीक है'), classes: 'bg-amber-50 border-amber-200 text-amber-700', icon: '⚠️' },
                 avoid: { label: tr('Better To Avoid', 'बचना बेहतर है'), classes: 'bg-rose-50 border-rose-200 text-rose-700', icon: '⛔' },
               };
-              const style = verdictStyles[scannedResult.suitability] || verdictStyles.moderate;
+              const style = verdictStyles[advice.suitability] || verdictStyles.moderate;
               return (
                 <div className={`p-3.5 rounded-2xl border ${style.classes} space-y-1`}>
                   <div className="flex items-center gap-2">
                     <span className="text-base leading-none">{style.icon}</span>
-                    <span className="text-xs font-black uppercase tracking-wider">{style.label}</span>
+                    <span className="text-xs font-black uppercase tracking-wider">{style.label} · {tr(category, MEAL_CATEGORY_LABEL_HI[category])}</span>
                   </div>
-                  {scannedResult.suitabilityReason && (
-                    <p className="text-[11px] leading-relaxed opacity-90">{scannedResult.suitabilityReason}</p>
+                  {advice.suitabilityReason && (
+                    <p className="text-[11px] leading-relaxed opacity-90">{advice.suitabilityReason}</p>
                   )}
                 </div>
               );
             })()}
 
-            <FoodInsights result={scannedResult} tr={tr} />
+            {advice && <FoodInsights key={category} result={advice} tr={tr} />}
 
             <div className="p-4 rounded-2xl bg-zinc-50 border border-emerald-200 space-y-3">
               <div className="flex items-center justify-between">
@@ -530,7 +605,7 @@ export const FoodScannerModal: React.FC<FoodScannerModalProps> = ({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setScannedResult(null)}
+                onClick={clearResult}
                 className="w-1/3 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-semibold"
               >
                 {tr('Scan Another', 'दूसरा स्कैन करें')}
@@ -553,8 +628,8 @@ export const FoodScannerModal: React.FC<FoodScannerModalProps> = ({
 };
 
 /** The scan's detailed breakdown in two tabs: "Decide" (score, what's good,
- *  what's bad, blood-sugar effect, portion tip, eat more / avoid) and "Swap"
- *  (healthier replacements for items in this meal). */
+ *  what's bad, blood-sugar effect, portion tip, eat more / avoid) and
+ *  "Change" (what to add, leave out or replace), all for one meal slot. */
 const FoodInsights: React.FC<{ result: any; tr: (en: string, hi: string) => string }> = ({ result, tr }) => {
   const [tab, setTab] = useState<'decide' | 'swap'>('decide');
   const list = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.trim()) : []);
@@ -563,8 +638,12 @@ const FoodInsights: React.FC<{ result: any; tr: (en: string, hi: string) => stri
   const eatMore = list(result.eatMore);
   const avoid = list(result.avoidFoods);
   const swaps: { from: string; to: string; why: string }[] = Array.isArray(result.swaps) ? result.swaps.filter((s: any) => s?.from && s?.to) : [];
+  const itemList = (v: unknown): { item: string; why: string }[] => (Array.isArray(v) ? v.filter((x: any) => x?.item) : []);
+  const addItems = itemList(result.addItems);
+  const removeItems = itemList(result.removeItems);
+  const changes = swaps.length + addItems.length + removeItems.length;
   const score = Math.max(0, Math.min(10, Math.round(Number(result.score) || 0)));
-  if (!good.length && !bad.length && !swaps.length && !score) return null;
+  if (!good.length && !bad.length && !changes && !score) return null;
 
   const scoreTone = score >= 7 ? '#059669' : score >= 4 ? '#d97706' : '#e11d48';
   const sugar = result.bloodSugarImpact as 'low' | 'medium' | 'high' | null;
@@ -603,7 +682,7 @@ const FoodInsights: React.FC<{ result: any; tr: (en: string, hi: string) => stri
           <span className="absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-lg bg-white shadow-sm transition-transform duration-300" style={{ transform: tab === 'swap' ? 'translateX(calc(100% + 0px))' : 'translateX(0)', left: 4 }} />
           {(['decide', 'swap'] as const).map((key) => (
             <button key={key} type="button" onClick={() => setTab(key)} className={`relative z-10 py-2 text-xs font-black cursor-pointer transition-colors ${tab === key ? 'text-emerald-700' : 'text-zinc-500'}`}>
-              {key === 'decide' ? tr('✅ Decide', '✅ फ़ैसला') : tr(`🔄 Swap${swaps.length ? ` (${swaps.length})` : ''}`, `🔄 बदलें${swaps.length ? ` (${swaps.length})` : ''}`)}
+              {key === 'decide' ? tr('✅ Decide', '✅ फ़ैसला') : tr(`🔄 Change${changes ? ` (${changes})` : ''}`, `🔄 बदलाव${changes ? ` (${changes})` : ''}`)}
             </button>
           ))}
         </div>
@@ -617,8 +696,12 @@ const FoodInsights: React.FC<{ result: any; tr: (en: string, hi: string) => stri
             {eatMore.length > 0 && <ChipRow title={tr('Eat more of', 'ये ज़्यादा खाएं')} items={eatMore} cls="bg-emerald-50 text-emerald-800 border-emerald-200" />}
             {avoid.length > 0 && <ChipRow title={tr('Avoid', 'इनसे बचें')} items={avoid} cls="bg-rose-50 text-rose-700 border-rose-200" />}
           </>
-        ) : swaps.length ? (
-          swaps.map((s, i) => (
+        ) : changes ? (
+          <>
+          {addItems.length > 0 && <ChangeList title={tr('➕ Add', '➕ साथ में खाएं')} items={addItems} cls="border-emerald-100 bg-emerald-50/60 text-emerald-800" />}
+          {removeItems.length > 0 && <ChangeList title={tr('➖ Leave out or cut down', '➖ हटाएं या कम करें')} items={removeItems} cls="border-rose-100 bg-rose-50/60 text-rose-700" />}
+          {swaps.length > 0 && <div className="text-[11px] font-black uppercase tracking-wider text-zinc-500">{tr('🔄 Swap', '🔄 इसकी जगह ये लें')}</div>}
+          {swaps.map((s, i) => (
             <div key={i} className="p-3 rounded-xl border border-emerald-100 bg-gradient-to-r from-emerald-50/60 to-white">
               <div className="flex items-center gap-2 text-[12px] font-bold">
                 <span className="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 line-through decoration-rose-300 min-w-0 truncate">{s.from}</span>
@@ -627,14 +710,29 @@ const FoodInsights: React.FC<{ result: any; tr: (en: string, hi: string) => stri
               </div>
               {s.why && <p className="mt-1.5 text-[11px] text-zinc-600 leading-snug">{s.why}</p>}
             </div>
-          ))
+          ))}
+          </>
         ) : (
-          <p className="text-xs font-semibold text-emerald-700">{tr('This meal is already a good pick — no swaps needed.', 'यह भोजन पहले से अच्छा है — कुछ बदलने की ज़रूरत नहीं।')}</p>
+          <p className="text-xs font-semibold text-emerald-700">{tr('This meal is already a good pick — no changes needed.', 'यह भोजन पहले से अच्छा है — कुछ बदलने की ज़रूरत नहीं।')}</p>
         )}
       </div>
     </div>
   );
 };
+
+const ChangeList: React.FC<{ title: string; items: { item: string; why: string }[]; cls: string }> = ({ title, items, cls }) => (
+  <div>
+    <div className="text-[11px] font-black uppercase tracking-wider text-zinc-500">{title}</div>
+    <div className="mt-1.5 space-y-1.5">
+      {items.map((it, i) => (
+        <div key={i} className={`p-2.5 rounded-xl border ${cls}`}>
+          <div className="text-[12px] font-bold">{it.item}</div>
+          {it.why && <p className="mt-0.5 text-[11px] text-zinc-600 leading-snug">{it.why}</p>}
+        </div>
+      ))}
+    </div>
+  </div>
+);
 
 const InsightList: React.FC<{ title: string; items: string[]; tone: 'good' | 'bad' }> = ({ title, items, tone }) => (
   <div>

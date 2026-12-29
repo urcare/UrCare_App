@@ -48,10 +48,9 @@ interface NotificationsPanelProps {
 }
 
 /** The bell's real destination — a real `notifications` row for every item,
- *  never invented. Tapping one marks it read; there's no per-type deep link
- *  yet (the source screens for an order/prescription aren't all reachable
- *  from Home today), so this intentionally stays a read/acknowledge list
- *  rather than guessing a navigation target. */
+ *  never invented. Tapping one marks it read. The weekly messages carry
+ *  data.open ('feedback' | 'tracker') and also open that screen (see
+ *  Dashboard); the other types stay a read/acknowledge list. */
 export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ isOpen, onClose, onUnreadCountChange }) => {
   const { language } = useLanguage();
   const tr = (en: string, hi: string) => iosWording(language === 'hi' ? hi : en);
@@ -73,6 +72,11 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ isOpen, 
   }, [isOpen, refresh]);
 
   const handleItemClick = (item: AppNotification) => {
+    const target = (item.data as any)?.open;
+    if (target === 'feedback' || target === 'tracker') {
+      onClose();
+      window.dispatchEvent(new CustomEvent('urcare:open-screen', { detail: target }));
+    }
     if (item.read) return;
     setItems((prev) => prev.map((n) => (n.id === item.id ? { ...n, read: true } : n)));
     onUnreadCountChange(items.filter((n) => !n.read && n.id !== item.id).length);

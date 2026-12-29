@@ -37,8 +37,10 @@ export async function initPush(): Promise<boolean> {
     await PushNotifications.addListener('pushNotificationReceived', (n) => {
       showPhoneNotification(n.title || 'UrCare', n.body || '', `push:${n.id || Date.now()}`);
     });
-    await PushNotifications.addListener('pushNotificationActionPerformed', () => {
+    await PushNotifications.addListener('pushNotificationActionPerformed', ({ notification }) => {
       window.dispatchEvent(new Event('urcare:refresh'));
+      const target = notification?.data?.open;
+      if (target === 'feedback' || target === 'tracker') window.dispatchEvent(new CustomEvent('urcare:open-screen', { detail: target }));
     });
     await PushNotifications.register();
     active = true;

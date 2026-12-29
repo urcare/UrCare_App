@@ -1231,24 +1231,81 @@ MANDATORY OUTPUT SHAPE — your JSON MUST always contain ALL EIGHT top-level key
   }
 }));
 
+// The same plate is a different choice at breakfast, lunch, dinner or as a
+// snack, so the verdict, rating and add / remove / swap advice are always
+// written for one meal slot.
+type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+const MEAL_SLOT_GUIDE: Record<MealSlot, string> = {
+  breakfast: 'BREAKFAST: the first meal of the day. Favour protein and fibre, and slow carbs over sugary or refined ones, so sugar stays steady through the morning. Suggest only foods Indians commonly eat at breakfast.',
+  lunch: 'LUNCH: a main meal on an active part of the day. A balanced plate (about half vegetables/salad, a quarter protein, a quarter whole grains) is fine. Suggest only foods commonly eaten at lunch.',
+  dinner: 'DINNER: the last meal, before sleep. It should be lighter than lunch, lower in carbs and fried food, and eaten 2-3 hours before bed. Be stricter about rice, sweets and heavy or late meals. Suggest only light foods suited to dinner.',
+  snack: 'SNACK: a small bite between meals, roughly 100-200 kcal. A full meal is too much as a snack: say so and suggest a small portion. Suggest only real snack foods (nuts, roasted chana, fruit, curd, sprouts and similar), not full meals.',
+};
+const toMealSlot = (v: unknown): MealSlot => (typeof v === 'string' && Object.hasOwn(MEAL_SLOT_GUIDE, v) ? (v as MealSlot) : 'lunch');
+
+const MEAL_ADVICE_RULES = `Judge the meal for THIS user AND for the meal slot given:
+- suitability "good", "moderate" or "avoid" for eating it in this slot, with a brief reason that names the slot (consider their goal, dietary preference and any medical conditions).
+- a 1-10 score for this slot, what is good in it, what is bad in it, its likely effect on blood sugar (low/medium/high), and a portion tip for this slot.
+- addItems: 0-3 foods to eat together with it in this slot. removeItems: 0-3 items on this plate to leave out or cut down in this slot (only items really in the meal). swaps: 0-4 swaps of one specific item for a better, commonly available Indian option for this slot. Leave a list empty when nothing is needed.
+- foods to eat more of and foods to avoid.
+Keep every point short, specific to the foods in the meal, and practical. Respect the dietary preference in every suggestion. Never suggest changing any medicine or insulin dose.`;
+
+const ITEM_WHY_LIST = (description: string) => ({
+  type: 'array',
+  description,
+  items: {
+    type: 'object',
+    properties: { item: { type: 'string' }, why: { type: 'string' } },
+    required: ['item', 'why'],
+    additionalProperties: false,
+  },
+});
+const MEAL_ADVICE_PROPERTIES = {
+  suitability: { type: ['string', 'null'], enum: ['good', 'moderate', 'avoid', null] },
+  suitabilityReason: { type: ['string', 'null'] },
+  score: { type: ['number', 'null'], description: '1-10: how good this meal is for THIS user in THIS meal slot.' },
+  goodPoints: { type: 'array', items: { type: 'string' }, description: "What's good in this meal for the user (2-4 short points)." },
+  badPoints: { type: 'array', items: { type: 'string' }, description: "What's bad or risky in this meal for the user (0-4 short points)." },
+  bloodSugarImpact: { type: ['string', 'null'], enum: ['low', 'medium', 'high', null] },
+  portionTip: { type: ['string', 'null'] },
+  addItems: ITEM_WHY_LIST('0-3 foods to add alongside this meal in this slot.'),
+  removeItems: ITEM_WHY_LIST('0-3 items of this meal to leave out or cut down in this slot.'),
+  swaps: {
+    type: 'array',
+    description: '0-4 healthier swaps for specific items in this meal, suited to this slot.',
+    items: {
+      type: 'object',
+      properties: { from: { type: 'string' }, to: { type: 'string' }, why: { type: 'string' } },
+      required: ['from', 'to', 'why'],
+      additionalProperties: false,
+    },
+  },
+  eatMore: { type: 'array', items: { type: 'string' }, description: 'Foods to eat more of with meals like this.' },
+  avoidFoods: { type: 'array', items: { type: 'string' }, description: 'Foods this user should avoid.' },
+};
+const MEAL_ADVICE_KEYS = Object.keys(MEAL_ADVICE_PROPERTIES);
+
+function foodProfileContext(profile: any): string {
+  if (!profile) return '';
+  return [
+    profile.goal ? `Goal: ${profile.goal}` : '',
+    profile.gender ? `Gender: ${profile.gender}` : '',
+    profile.age ? `Age: ${profile.age}` : '',
+    profile.dietaryPreference ? `Dietary preference: ${profile.dietaryPreference}` : '',
+    Array.isArray(profile.medicalConditions) && profile.medicalConditions.length
+      ? `Medical conditions: ${profile.medicalConditions.join(', ')}`
+      : '',
+    profile.calculatedPlan?.targetCalories ? `Daily calorie target: ${profile.calculatedPlan.targetCalories} kcal` : '',
+  ].filter(Boolean).join('. ');
+}
+
 // 2. AI Food Scanner & Meal Analyzer — persists to `food_scans`
 app.post('/api/analyze-food', requireUser(async (req, res, user) => {
   try {
     const { imageBase64, description, mealCategory = 'lunch', profile, language } = req.body;
     const replyInHindi = language === 'hi';
-
-    const profileContext = profile
-      ? [
-          profile.goal ? `Goal: ${profile.goal}` : '',
-          profile.gender ? `Gender: ${profile.gender}` : '',
-          profile.age ? `Age: ${profile.age}` : '',
-          profile.dietaryPreference ? `Dietary preference: ${profile.dietaryPreference}` : '',
-          Array.isArray(profile.medicalConditions) && profile.medicalConditions.length
-            ? `Medical conditions: ${profile.medicalConditions.join(', ')}`
-            : '',
-          profile.calculatedPlan?.targetCalories ? `Daily calorie target: ${profile.calculatedPlan.targetCalories} kcal` : '',
-        ].filter(Boolean).join('. ')
-      : '';
+    const slot = toMealSlot(mealCategory);
+    const profileContext = foodProfileContext(profile);
 
     if (!isAIConfigured()) {
       return res.status(503).json({ analysisFailed: true, rejectionReason: 'The scanner is not configured right now. Please try again later.' });
@@ -1258,15 +1315,15 @@ app.post('/api/analyze-food', requireUser(async (req, res, user) => {
 CRITICAL FIRST STEP: Decide whether the image (or, if no image, the text description) actually shows/describes real, edible food or a drink meant for human consumption.
 - If it is NOT food or a drink (e.g. a person, an object, an animal, a document, a screenshot, blank/unclear image, or any other non-food item), you MUST set isFood to false, explain in rejectionReason what you actually see, and leave the nutrition fields at 0 / empty. Do NOT invent or guess nutrition numbers for a non-food item.
 - Only if it IS genuinely food/drink, set isFood to true, then identify the food items, estimate a realistic portion size, and calculate calories, protein (g), carbs (g), fats (g), fiber (g) as accurately as you can from what is visible/described — never fabricate implausible values.
-- When isFood is true, also use the user's health profile context provided to decide whether THIS SPECIFIC MEAL is a "good", "moderate" or "avoid" choice for THIS user, and briefly explain why (consider their goal, dietary preference, and any medical conditions).
-- Also give a detailed breakdown for THIS user: a 1-10 score, what is good in this meal, what is bad in it, its likely effect on blood sugar (low/medium/high), a portion tip, 2-4 practical healthier SWAPS (swap one specific item for a better, commonly available Indian option and say why), foods they should eat more of with this kind of meal, and foods they should avoid. Keep every point short, specific to the foods you see, and practical. Never suggest changing any medicine or insulin dose.
+When isFood is true: ${MEAL_ADVICE_RULES}
+Meal slot — ${MEAL_SLOT_GUIDE[slot]}
 - Write all text fields in ${replyInHindi ? 'simple Hindi (Devanagari)' : 'simple English'}.
 Call the record_food_analysis tool exactly once with the complete result.`;
 
     const { data: parsed, model: answeredBy } = await callAIForJson({
       tier: 'light',
       system: systemInstruction,
-      text: `Analyze this food image/description: "${description || 'Meal on plate'}". Category: ${mealCategory}.${
+      text: `Analyze this food image/description: "${description || 'Meal on plate'}". Meal slot: ${slot}.${
         profileContext ? ` User health profile context: ${profileContext}.` : ''
       }`,
       imageBase64: imageBase64 || undefined,
@@ -1285,27 +1342,9 @@ Call the record_food_analysis tool exactly once with the complete result.`;
           servingSize: { type: ['string', 'null'] },
           confidence: { type: ['number', 'null'] },
           healthNote: { type: ['string', 'null'] },
-          suitability: { type: ['string', 'null'], enum: ['good', 'moderate', 'avoid', null] },
-          suitabilityReason: { type: ['string', 'null'] },
-          score: { type: ['number', 'null'], description: '1-10: how good this meal is for THIS user.' },
-          goodPoints: { type: 'array', items: { type: 'string' }, description: "What's good in this meal for the user (2-4 short points)." },
-          badPoints: { type: 'array', items: { type: 'string' }, description: "What's bad or risky in this meal for the user (0-4 short points)." },
-          bloodSugarImpact: { type: ['string', 'null'], enum: ['low', 'medium', 'high', null] },
-          portionTip: { type: ['string', 'null'] },
-          swaps: {
-            type: 'array',
-            description: '2-4 healthier swaps for specific items in this meal.',
-            items: {
-              type: 'object',
-              properties: { from: { type: 'string' }, to: { type: 'string' }, why: { type: 'string' } },
-              required: ['from', 'to', 'why'],
-              additionalProperties: false,
-            },
-          },
-          eatMore: { type: 'array', items: { type: 'string' }, description: 'Foods to eat more of with meals like this.' },
-          avoidFoods: { type: 'array', items: { type: 'string' }, description: 'Foods this user should avoid.' },
+          ...MEAL_ADVICE_PROPERTIES,
         },
-        required: ['isFood', 'rejectionReason', 'name', 'calories', 'protein', 'carbs', 'fats', 'fiber', 'servingSize', 'confidence', 'healthNote', 'suitability', 'suitabilityReason', 'score', 'goodPoints', 'badPoints', 'bloodSugarImpact', 'portionTip', 'swaps', 'eatMore', 'avoidFoods'],
+        required: ['isFood', 'rejectionReason', 'name', 'calories', 'protein', 'carbs', 'fats', 'fiber', 'servingSize', 'confidence', 'healthNote', ...MEAL_ADVICE_KEYS],
         additionalProperties: false,
       },
     });
@@ -1339,6 +1378,38 @@ Call the record_food_analysis tool exactly once with the complete result.`;
       rejectionReason: 'Could not reach the scanner right now. Please check your connection and try scanning again.',
       debugReason: extractDebugReason(error),
     });
+  }
+}));
+
+// 2a. The meal was already scanned and the user picks another meal slot: new
+//     verdict and add / remove / swap advice for that slot. Text only — the
+//     photo isn't sent again, the nutrition numbers stay as scanned, and no
+//     second food_scans row is written.
+app.post('/api/analyze-food/slot', requireUser(async (req, res) => {
+  try {
+    const { meal, mealCategory, profile, language } = req.body || {};
+    const name = typeof meal?.name === 'string' ? meal.name.trim().slice(0, 300) : '';
+    if (!name) return res.status(400).json({ error: 'A scanned meal is required.' });
+    if (!isAIConfigured()) return res.status(503).json({ error: 'The scanner is not configured right now. Please try again later.' });
+    const slot = toMealSlot(mealCategory);
+    const num = (v: unknown) => Math.max(0, Math.round(Number(v) || 0));
+    const details = typeof meal.description === 'string' ? meal.description.trim().slice(0, 500) : '';
+    const serving = typeof meal.servingSize === 'string' ? meal.servingSize.trim().slice(0, 100) : '';
+    const profileContext = foodProfileContext(profile);
+    const { data } = await callAIForJson({
+      tier: 'light',
+      system: `You are UrCare's food and nutrition advisor. A meal has already been identified. ${MEAL_ADVICE_RULES}
+Meal slot — ${MEAL_SLOT_GUIDE[slot]}
+Write all text fields in ${language === 'hi' ? 'simple Hindi (Devanagari)' : 'simple English'}.
+Call the record_meal_advice tool exactly once.`,
+      text: `Meal: "${name}"${serving ? ` (${serving})` : ''}. ${num(meal.calories)} kcal, protein ${num(meal.protein)}g, carbs ${num(meal.carbs)}g, fats ${num(meal.fats)}g, fiber ${num(meal.fiber)}g.${details ? ` User's description: "${details}".` : ''} Meal slot: ${slot}.${profileContext ? ` User health profile context: ${profileContext}.` : ''}`,
+      toolName: 'record_meal_advice',
+      inputSchema: { type: 'object', properties: MEAL_ADVICE_PROPERTIES, required: MEAL_ADVICE_KEYS, additionalProperties: false },
+    });
+    res.json(Object.fromEntries(MEAL_ADVICE_KEYS.map((k) => [k, data?.[k] ?? null])));
+  } catch (error: any) {
+    console.error('meal slot advice failed:', error);
+    res.status(502).json({ error: 'Could not check this meal right now. Please try again.' });
   }
 }));
 
@@ -3292,6 +3363,34 @@ function isTyping(threadId: string, side: 'user' | 'admin'): boolean {
   return !!at && Date.now() - at < TYPING_TTL_MS;
 }
 
+// Telegram alert to the medical team when a member writes in the care-team
+// chat. Off until TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are set. It only
+// says that a message is waiting: no name, contact or message text leaves
+// the app. At most one alert per chat every 10 minutes.
+const TEAM_ALERT_GAP_MS = 10 * 60 * 1000;
+const lastTeamAlertAt = new Map<string, number>();
+async function alertTeamOfChatMessage(threadId: string): Promise<void> {
+  const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+  const chatId = (process.env.TELEGRAM_CHAT_ID || '').trim();
+  if (!token || !chatId) return;
+  const previous = lastTeamAlertAt.get(threadId) || 0;
+  if (Date.now() - previous < TEAM_ALERT_GAP_MS) return;
+  lastTeamAlertAt.set(threadId, Date.now());
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text: '💬 UrCare: a member sent a new message. Open the admin panel → Messages to reply.' }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  } catch (err: any) {
+    lastTeamAlertAt.delete(threadId); // let the next message try again
+    // Name only: a fetch error can carry the URL, which holds the bot token.
+    console.warn('Telegram team alert failed:', /^HTTP \d+$/.test(err?.message) ? err.message : err?.name || 'error');
+  }
+}
+
 app.get('/api/chat/thread', requireUser(async (req, res, user) => {
   const supabase = getSupabaseAdmin();
   if (!supabase) return res.status(503).json({ error: 'Database is not configured right now.' });
@@ -3345,6 +3444,7 @@ app.post('/api/chat/messages', requireUser(async (req, res, user) => {
       unread_by_admin: true,
       unread_by_user: false,
     }).eq('id', thread.id);
+    void alertTeamOfChatMessage(thread.id);
     res.json({ success: true, message });
   } catch (error: any) {
     res.status(500).json({ error: error.message || 'Could not send this message.' });
@@ -4498,42 +4598,85 @@ async function startServer() {
     console.log(`UrCare Full-Stack Server running on http://0.0.0.0:${PORT}`);
   });
 
-  // Weekly "update your readings" reminder — only on the live server (Render
+  // Wednesday feedback + Sunday progress messages — only on the live server (Render
   // sets RENDER), never from a developer's machine.
   if (process.env.RENDER || process.env.ENABLE_WEEKLY_REMINDERS === 'true') {
-    setTimeout(sendWeeklyReadingReminders, 60_000);
-    setInterval(sendWeeklyReadingReminders, 6 * 60 * 60 * 1000);
+    setTimeout(sendWeeklyMessages, 60_000);
+    setInterval(sendWeeklyMessages, 30 * 60 * 1000);
   }
 }
 
-/** Every user gets one reminder a week (first one a week after sign-up) to
- *  add this week's sugar, weight and BP, so the tracker shows real progress.
- *  Goes to the in-app notifications and, through createNotification, to the
- *  phone as a push. */
-async function sendWeeklyReadingReminders() {
+/** The weekly message due at this moment, in India time: Wednesday asks for
+ *  feedback, Sunday shows the last 7 days' progress and asks for this week's
+ *  readings. Only between 9 AM and 9 PM. */
+function weeklyMessageDue(nowMs: number): { kind: 'feedback' | 'progress'; dateKey: string; weekStartKey: string } | null {
+  const ist = new Date(nowMs + 5.5 * 60 * 60 * 1000); // read with the UTC getters
+  const hour = ist.getUTCHours();
+  if (hour < 9 || hour >= 21) return null;
+  const day = ist.getUTCDay();
+  if (day !== 3 && day !== 0) return null;
+  return {
+    kind: day === 3 ? 'feedback' : 'progress',
+    dateKey: ist.toISOString().slice(0, 10),
+    weekStartKey: new Date(ist.getTime() - 6 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+  };
+}
+
+/** "Meals logged on 4 of 7 days, 12 plan steps done." from daily_logs rows. */
+function weeklyProgressText(rows: { meals?: any; task_completion?: any }[]): string {
+  const mealDays = rows.filter((r) => Array.isArray(r.meals) && r.meals.length > 0).length;
+  const steps = rows.reduce((n, r) => n + Object.values(r.task_completion || {}).filter(Boolean).length, 0);
+  const readings = "Add this week's sugar, weight and BP in My Tracker.";
+  if (!mealDays && !steps) return `Nothing was logged in the last 7 days. A fresh week starts now! ${readings}`;
+  return `Last 7 days: meals logged on ${mealDays} of 7 days, ${steps} plan step${steps === 1 ? '' : 's'} done. ${readings}`;
+}
+
+/** Sends each member (from 7 days after sign-up) one feedback message on
+ *  Wednesday and one progress message on Sunday — in-app and, through
+ *  createNotification, as a phone push. The date is stamped on the account
+ *  BEFORE sending, so a restart or a failed send can never repeat it. */
+let weeklyMessagesRunning = false;
+async function sendWeeklyMessages() {
+  const due = weeklyMessageDue(Date.now());
   const supabase = getSupabaseAdmin();
-  if (!supabase) return;
+  if (!due || !supabase || weeklyMessagesRunning) return;
+  weeklyMessagesRunning = true;
   try {
     const idx = await buildUserIndex(supabase);
-    const now = Date.now();
+    const stampKey = due.kind === 'feedback' ? 'weekly_feedback_on' : 'weekly_progress_on';
+    const users = [...idx.byCode.values()]
+      .filter((u: any) => Date.now() - new Date(u.created_at || 0).getTime() >= WEEK_MS && u.app_metadata?.[stampKey] !== due.dateKey)
+      .slice(0, 500); // spread a big user base over several runs
     let sent = 0;
-    for (const u of idx.byCode.values()) {
-      if (sent >= 500) break; // spread a big user base over several runs
-      const meta = u.app_metadata || {};
-      const last = new Date(meta.reading_reminder_at || u.created_at || 0).getTime();
-      if (now - last < WEEK_MS) continue;
-      await createNotification(
-        supabase, u.id, 'plan',
-        'Time to update your readings 📈',
-        "Add this week's sugar, weight and BP in Plan → My Tracker so you can see your real progress.",
-        { kind: 'reading_reminder', open: 'tracker' },
-      );
-      await supabase.auth.admin.updateUserById(u.id, { app_metadata: { ...meta, reading_reminder_at: new Date(now).toISOString() } });
-      sent++;
+    for (let i = 0; i < users.length; i += 100) {
+      const batch = users.slice(i, i + 100);
+      const logs = new Map<string, any[]>();
+      if (due.kind === 'progress') {
+        const { data, error } = await supabase.from('daily_logs').select('user_id, meals, task_completion')
+          .in('user_id', batch.map((u: any) => u.id)).gte('date', due.weekStartKey).lte('date', due.dateKey);
+        if (error) throw error; // never tell people "nothing logged" because a read failed
+        for (const row of data || []) logs.set(row.user_id, [...(logs.get(row.user_id) || []), row]);
+      }
+      for (const u of batch) {
+        // Only this key is passed: Supabase merges app_metadata, so push
+        // tokens or AI uses saved in the meantime aren't overwritten.
+        const { error } = await supabase.auth.admin.updateUserById(u.id, { app_metadata: { [stampKey]: due.dateKey } });
+        if (error) continue;
+        if (due.kind === 'feedback') {
+          await createNotification(supabase, u.id, 'system', 'How is UrCare working for you? 💬',
+            'Your weekly feedback takes one minute. Tell us what helps and what is missing.', { kind: 'weekly_feedback', open: 'feedback' });
+        } else {
+          await createNotification(supabase, u.id, 'plan', 'Your 7-day progress 📈',
+            weeklyProgressText(logs.get(u.id) || []), { kind: 'weekly_progress', open: 'tracker' });
+        }
+        sent++;
+      }
     }
-    if (sent) console.log(`weekly reading reminders sent: ${sent}`);
+    if (sent) console.log(`weekly ${due.kind} messages sent: ${sent}`);
   } catch (err) {
-    console.warn('weekly reading reminders failed:', err);
+    console.warn('weekly messages failed:', err);
+  } finally {
+    weeklyMessagesRunning = false;
   }
 }
 
