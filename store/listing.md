@@ -7,7 +7,7 @@ for claims like these:
 - A disclaimer is included.
 
 ## App name
-UrCare: Metabolic Health Coach
+UrCare: Healthcare Platform
 
 ## Short description (Play, max 80 chars)
 Daily diet, exercise & lifestyle plan for diabetes, BP and metabolic health.
@@ -141,7 +141,7 @@ one lab_reports row.
 ## App Store Connect: fields that differ from Play
 | Field | Value |
 |---|---|
-| Name (max 30) | UrCare: Metabolic Health Coach |
+| Name (max 30) | UrCare: Healthcare Platform |
 | Subtitle (max 30) | Diet & lifestyle health coach |
 | Keywords (max 100) | diabetes,blood pressure,diet plan,HbA1c,sugar,thyroid,PCOS,fatty liver,meal scanner,lab report,habit |
 | Promotional text | Your daily diet, exercise and lifestyle plan for diabetes, BP and metabolic health, with lab report tracking and meal scan. |

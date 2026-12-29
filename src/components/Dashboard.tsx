@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { BuddyCompanion, showBuddy, buddyReact } from './BuddyCompanion';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Plus, Settings, Clock,
@@ -7,7 +6,7 @@ import {
   ShoppingBag, Stethoscope, Camera, Lock, ClipboardCheck,
   Package, User, Check, FileText, CheckCircle2, HeartPulse,
   LogOut, MessageSquare, AlertCircle, MoreVertical, X, Bot,
-  Flame, Scale, Heart, Droplets, Target, UserCheck, Edit3, Hash, MessageSquareHeart, Trophy, ShoppingCart, Smile,
+  Flame, Scale, Heart, Droplets, Target, UserCheck, Edit3, Hash, MessageSquareHeart, Trophy, ShoppingCart,
 } from 'lucide-react';
 import { RewardUnlockWatcher } from './Rewards';
 import { PullToRefresh, refreshEverything } from './PullToRefresh';
@@ -134,8 +133,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
     ...(doctorServicesEnabled ? [{ id: 'doctor_hotline' as const, label: tr('Doctor Hotline', 'डॉक्टर हॉटलाइन'), icon: Stethoscope }] : []),
     // Not a tab — opens the app-feedback form (what helps / what is missing).
     { id: 'app_feedback' as const, label: tr('Give Feedback', 'प्रतिक्रिया दें'), icon: MessageSquareHeart },
-    // Not a tab — brings the UrCare Buddy back if it was hidden.
-    { id: 'buddy' as const, label: tr('Show UrCare Buddy', 'UrCare Buddy दिखाएं'), icon: Smile },
     // Not a tab — opens the Settings modal directly (see the drawer's onClick).
     { id: 'settings' as const, label: tr('Settings', 'सेटिंग्स'), icon: Settings },
     // Not a tab either — opens the sign-out confirmation (see the drawer's onClick).
@@ -887,9 +884,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           handleOpenDoctorConsult();
                         } else if (item.id === 'app_feedback') {
                           setIsAppFeedbackOpen(true);
-                        } else if (item.id === 'buddy') {
-                          showBuddy();
-                          buddyReact('wave', tr("Hi! I'm back 👋", 'हाय! मैं वापस आ गई 👋'));
                         } else {
                           setFamilyStartAdding(false);
                           setActiveTab(item.id);
@@ -943,9 +937,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </>
         )}
       </AnimatePresence>
-
-      {/* UrCare Buddy — walks around every screen */}
-      <BuddyCompanion page={activeTab} />
 
       {/* 4. MAIN CONTENT CONTAINER (Desktop pl-64) */}
       <PullToRefresh onRefresh={() => refreshAccountData()}>

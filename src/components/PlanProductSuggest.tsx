@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ShoppingBag, ChevronRight } from 'lucide-react';
 import { Product } from '../types';
 import { getProducts } from '../utils/supabase';
+import { defaultPack } from '../utils/packs';
 
 /** Shop products that fit a plan step. A step that names a product gets that
  *  product; a medicine/supplement step for a condition gets the UrCare
@@ -32,6 +33,14 @@ export function productIdsForStep(title: string, body = ''): string[] {
   BY_NAME.forEach(([re, id]) => { if (re.test(text)) add(id); });
   if (IS_MEDICINE.test(text)) BY_CONDITION.forEach(([re, id]) => { if (re.test(title)) add(id); });
   return ids.slice(0, 2);
+}
+
+/** Same price the store opens with: the default pack's, and for how long. */
+function priceText(p: Product, tr: (en: string, hi: string) => string): string {
+  const pack = defaultPack(p);
+  const price = `₹${(pack?.price ?? (p.discountPrice || p.price)).toLocaleString('en-IN')}`;
+  if (!pack) return price;
+  return `${price} · ${pack.months > 1 ? tr(`${pack.months} months`, `${pack.months} महीने`) : tr('1 month', '1 महीना')}`;
 }
 
 // One product list for every plan step on the page.
@@ -67,7 +76,7 @@ export const PlanProductSuggest: React.FC<{ title: string; body?: string; isDark
           <img src={p.image} alt="" loading="lazy" className="w-12 h-12 rounded-lg object-contain bg-emerald-50 shrink-0" />
           <span className="min-w-0 flex-1">
             <span className={`block text-[13px] font-black truncate ${isDark ? 'text-zinc-100' : 'text-zinc-900'}`}>{p.name}</span>
-            <span className={`block text-[11px] font-bold ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>₹{(p.discountPrice || p.price).toLocaleString('en-IN')} · {tr('Free delivery', 'फ्री डिलीवरी')}</span>
+            <span className={`block text-[11px] font-bold ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>{priceText(p, tr)} · {tr('Free delivery', 'फ्री डिलीवरी')}</span>
           </span>
           <span className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-700 text-white text-[11px] font-black">
             <ShoppingBag className="w-3.5 h-3.5" />{tr('Shop Now', 'अभी खरीदें')}<ChevronRight className="w-3 h-3" />

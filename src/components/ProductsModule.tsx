@@ -11,6 +11,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { iosWording, doctorServicesEnabled } from './iosEdition';
 import { saveOrderAndReceiptToSupabase, getProducts, getPaymentQrSettings, getMyOrders, checkStoreCoupon, getReferralStatus, ReferralStatus, getRazorpayEnabled, startRazorpayCheckout, verifyRazorpayPayment } from '../utils/supabase';
+import { defaultPack } from '../utils/packs';
 import { STORE_TREATMENTS, TREATMENT_CORE_FEATURES, TREATMENT_CONTACT, TREATMENT_FOOTNOTE } from '../data/storeTreatments';
 import { getCachedAccountState, saveAccountState } from '../utils/accountState';
 import { compressImageToDataUrl } from '../utils/compressImage';
@@ -35,11 +36,6 @@ function packVariant(product: Product, pack: PackOption): Product {
     discountPrice: pack.price,
     packOptions: undefined,
   };
-}
-/** The pack shown by default: the one marked default, else the longest in stock. */
-function defaultPack(product: Product): PackOption | null {
-  const available = (product.packOptions || []).filter((p) => p.inStock);
-  return available.find((p) => p.isDefault) || available[available.length - 1] || null;
 }
 /** The store coupon — the same code as urcare.org. The server decides the discount. */
 const STORE_COUPON = 'URCARE4U';
