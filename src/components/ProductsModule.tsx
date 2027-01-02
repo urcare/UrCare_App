@@ -10,6 +10,7 @@ import { Product, PackOption, CartItem, ShippingAddress, Order, UserAccount } fr
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { iosWording, doctorServicesEnabled } from './iosEdition';
+import { loadRazorpay } from '../utils/razorpay';
 import { saveOrderAndReceiptToSupabase, getProducts, getPaymentQrSettings, getMyOrders, checkStoreCoupon, getReferralStatus, ReferralStatus, getRazorpayEnabled, startRazorpayCheckout, verifyRazorpayPayment } from '../utils/supabase';
 import { defaultPack } from '../utils/packs';
 import { STORE_TREATMENTS, TREATMENT_CORE_FEATURES, TREATMENT_CONTACT, TREATMENT_FOOTNOTE } from '../data/storeTreatments';
@@ -42,23 +43,6 @@ const STORE_COUPON = 'URCARE4U';
 const maxCouponOff = (product: Product) => Math.max(0, ...(product.packOptions || []).filter((p) => p.inStock).map((p) => p.couponOff || 0));
 const COUPON_STORAGE_KEY = 'urcare_store_coupon';
 const discountPercent = (mrp: number, price: number) => (mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0);
-
-/** Loads Razorpay Checkout (checkout.js) once. */
-let razorpayScript: Promise<boolean> | null = null;
-function loadRazorpay(): Promise<boolean> {
-  if ((window as any).Razorpay) return Promise.resolve(true);
-  if (!razorpayScript) {
-    razorpayScript = new Promise((resolve) => {
-      const el = document.createElement('script');
-      el.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      el.async = true;
-      el.onload = () => resolve(!!(window as any).Razorpay);
-      el.onerror = () => { razorpayScript = null; resolve(false); };
-      document.body.appendChild(el);
-    });
-  }
-  return razorpayScript;
-}
 
 export const ProductsModule: React.FC<ProductsModuleProps> = ({
   account,

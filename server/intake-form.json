@@ -1,0 +1,2063 @@
+{
+ "version": 1,
+ "title": "UrCare All Condition Personalised Root Cause Reversal Treatment Form",
+ "intro": "This assessment helps us understand your health condition, find the likely root causes, see how your conditions may be connected, and decide the most suitable treatment path for you.",
+ "points": [
+  "A detailed review of your sugar patterns, symptoms, medical history, medicines, lifestyle, sleep, stress, digestion, organ health and reports.",
+  "A personalised treatment plan made for your body, conditions, reports, preferences, daily routine and lifestyle.",
+  "Support adjusted to your needs: medicine support, nutrition, therapeutic exercise, fasting guidance, supplements and monitoring.",
+  "A check for commonly missed factors such as fatty liver, gut imbalance, stress, sleep issues, thyroid concerns, hormonal imbalance and nutrient deficiencies."
+ ],
+ "notes": [
+  "Our personalised treatment has limited capacity because every patient gets close monitoring, so assessments may be paused when a month is full.",
+  "Please answer honestly and completely. Wrong or missing information can affect your plan.",
+  "This assessment does not replace emergency medical care.",
+  "Do not stop or change any prescribed medicine or insulin without your treating doctor's advice."
+ ],
+ "sections": [
+  {
+   "id": "contact",
+   "title": "Contact information",
+   "fields": [
+    {
+     "id": "email",
+     "type": "email",
+     "label": "Email (Gmail)",
+     "help": "Use the same Gmail you will use to log in to the UrCare app.",
+     "required": true
+    },
+    {
+     "id": "whatsapp",
+     "type": "phone",
+     "label": "WhatsApp number",
+     "required": true
+    },
+    {
+     "id": "contact_method",
+     "type": "single",
+     "label": "Preferred contact method",
+     "options": [
+      "WhatsApp",
+      "Phone call",
+      "Email"
+     ]
+    },
+    {
+     "id": "contact_time",
+     "type": "single",
+     "label": "Best contact time",
+     "options": [
+      "Morning",
+      "Afternoon",
+      "Evening",
+      "Any time"
+     ]
+    },
+    {
+     "id": "language",
+     "type": "single",
+     "label": "Communication language",
+     "other": true,
+     "options": [
+      "Hindi",
+      "English",
+      "Hinglish"
+     ]
+    },
+    {
+     "id": "backup_contact",
+     "type": "text",
+     "label": "Backup contact name, relationship and number (optional)"
+    }
+   ]
+  },
+  {
+   "id": "patient",
+   "title": "Patient details",
+   "fields": [
+    {
+     "id": "full_name",
+     "type": "text",
+     "label": "Full name",
+     "required": true
+    },
+    {
+     "id": "age",
+     "type": "number",
+     "label": "Age",
+     "required": true
+    },
+    {
+     "id": "gender",
+     "type": "single",
+     "label": "Gender",
+     "required": true,
+     "options": [
+      "Male",
+      "Female",
+      "Other"
+     ]
+    },
+    {
+     "id": "height_ft",
+     "type": "number",
+     "label": "Height: feet",
+     "required": true
+    },
+    {
+     "id": "height_in",
+     "type": "number",
+     "label": "Height: inches"
+    },
+    {
+     "id": "weight_kg",
+     "type": "number",
+     "label": "Current weight in kg",
+     "required": true
+    },
+    {
+     "id": "highest_weight",
+     "type": "text",
+     "label": "Highest weight ever reached (and when)"
+    },
+    {
+     "id": "waist",
+     "type": "text",
+     "label": "Waist circumference"
+    },
+    {
+     "id": "country",
+     "type": "country",
+     "label": "Country"
+    },
+    {
+     "id": "state",
+     "type": "state",
+     "label": "State"
+    },
+    {
+     "id": "city",
+     "type": "text",
+     "label": "City"
+    },
+    {
+     "id": "occupation",
+     "type": "text",
+     "label": "Occupation"
+    },
+    {
+     "id": "work_hours",
+     "type": "text",
+     "label": "Work hours per day"
+    },
+    {
+     "id": "work_type",
+     "type": "single",
+     "label": "Type of work",
+     "options": [
+      "Seated job",
+      "Physical job",
+      "Standing job",
+      "Mixed work",
+      "Shift work",
+      "Retired",
+      "Not working currently"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "goals",
+   "title": "Main health concerns and goals",
+   "fields": [
+    {
+     "id": "main_concern",
+     "type": "long",
+     "label": "What is your main health concern today?",
+     "required": true
+    },
+    {
+     "id": "worst_symptoms",
+     "type": "long",
+     "label": "What symptoms bother you the most?"
+    },
+    {
+     "id": "goal_90",
+     "type": "long",
+     "label": "What specific health goal do you want to achieve in the next 90-120 days?"
+    },
+    {
+     "id": "rate_health",
+     "type": "scale",
+     "label": "Rate your current overall health (0 worst, 10 best)"
+    },
+    {
+     "id": "rate_energy",
+     "type": "scale",
+     "label": "Rate your current energy level"
+    },
+    {
+     "id": "rate_life",
+     "type": "scale",
+     "label": "Rate your current quality of life"
+    },
+    {
+     "id": "success",
+     "type": "long",
+     "label": "What would successful treatment look like for you?"
+    }
+   ]
+  },
+  {
+   "id": "conditions",
+   "title": "Current and previous medical conditions",
+   "fields": [
+    {
+     "id": "conditions",
+     "type": "multi",
+     "label": "Which conditions do you have now, or have been diagnosed with before?",
+     "required": true,
+     "other": true,
+     "options": [
+      "None",
+      "Diabetes",
+      "Pre-diabetes",
+      "MODY",
+      "Thyroid",
+      "PCOS/PCOD",
+      "Hypertension",
+      "Obesity",
+      "Fatty Liver",
+      "High Cholesterol",
+      "Heart Disease",
+      "Kidney Issue",
+      "Autoimmune Disease",
+      "Arthritis/Joint Pain",
+      "Migraine",
+      "Skin Condition",
+      "Gut/IBS",
+      "Mental Health Condition"
+     ]
+    },
+    {
+     "id": "condition_list",
+     "type": "rows",
+     "label": "For each condition, tell us more",
+     "columns": [
+      "Condition",
+      "Diagnosed (month and year)",
+      "Status: controlled / uncontrolled / worsening"
+     ]
+    },
+    {
+     "id": "hospitalised",
+     "type": "long",
+     "label": "Have you ever been hospitalised for any condition? If yes, when and why?"
+    },
+    {
+     "id": "emergency",
+     "type": "long",
+     "label": "Have you ever had low sugar, low BP or any emergency health episode?"
+    },
+    {
+     "id": "rate_condition",
+     "type": "scale",
+     "label": "Rate your condition"
+    },
+    {
+     "id": "began",
+     "type": "text",
+     "label": "When did this problem begin?"
+    },
+    {
+     "id": "current_treatment",
+     "type": "long",
+     "label": "Current treatment"
+    }
+   ]
+  },
+  {
+   "id": "medicines",
+   "title": "Medicines, insulin, supplements and allergies",
+   "note": "List everything you take: allopathic, herbal, homeopathic, ayurvedic, traditional, unani, home remedies and over-the-counter.",
+   "fields": [
+    {
+     "id": "medicines",
+     "type": "rows",
+     "label": "Medicines you take now",
+     "columns": [
+      "Name",
+      "Dose",
+      "Timing",
+      "Times per day",
+      "Since when",
+      "Reason"
+     ]
+    },
+    {
+     "id": "supplements",
+     "type": "long",
+     "label": "Vitamins, supplements, protein powder"
+    },
+    {
+     "id": "insulin",
+     "type": "single",
+     "label": "Are you using insulin?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "insulin_basal",
+     "type": "text",
+     "label": "Basal / long-acting insulin: name, units, timing",
+     "showIf": {
+      "id": "insulin",
+      "value": "Yes"
+     }
+    },
+    {
+     "id": "insulin_meal",
+     "type": "text",
+     "label": "Mealtime / rapid-acting insulin: name, breakfast / lunch / dinner units",
+     "showIf": {
+      "id": "insulin",
+      "value": "Yes"
+     }
+    },
+    {
+     "id": "insulin_total",
+     "type": "text",
+     "label": "Total daily dose",
+     "showIf": {
+      "id": "insulin",
+      "value": "Yes"
+     }
+    },
+    {
+     "id": "insulin_changes",
+     "type": "text",
+     "label": "Recent dose changes",
+     "showIf": {
+      "id": "insulin",
+      "value": "Yes"
+     }
+    },
+    {
+     "id": "insulin_lows",
+     "type": "text",
+     "label": "Low sugar after insulin? How often and at what sugar level?",
+     "showIf": {
+      "id": "insulin",
+      "value": "Yes"
+     }
+    },
+    {
+     "id": "peptides",
+     "type": "text",
+     "label": "Peptide medicines, if any"
+    },
+    {
+     "id": "steroids",
+     "type": "text",
+     "label": "Steroid tablets, injections, peptides or creams used in the last 6 months"
+    },
+    {
+     "id": "stopped_medicines",
+     "type": "text",
+     "label": "Medicines stopped in the last 3 months, and why"
+    },
+    {
+     "id": "missed_medicines",
+     "type": "text",
+     "label": "Medicines you often forget or miss"
+    },
+    {
+     "id": "allergy_medicine",
+     "type": "text",
+     "label": "Medicine allergies"
+    },
+    {
+     "id": "allergy_food",
+     "type": "text",
+     "label": "Food allergies"
+    },
+    {
+     "id": "allergy_env",
+     "type": "text",
+     "label": "Environmental allergies"
+    },
+    {
+     "id": "allergy_reaction",
+     "type": "long",
+     "label": "Any medicine or food that caused rash, swelling, breathing difficulty, stomach problems or another reaction"
+    }
+   ]
+  },
+  {
+   "id": "readings",
+   "title": "Current health readings",
+   "fields": [
+    {
+     "id": "sugar_monitor",
+     "type": "single",
+     "label": "Do you monitor your blood sugar?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "sugar_method",
+     "type": "multi",
+     "label": "Monitoring method",
+     "options": [
+      "Glucometer",
+      "CGM",
+      "Laboratory tests"
+     ],
+     "showIf": {
+      "id": "sugar_monitor",
+      "value": "Yes"
+     }
+    },
+    {
+     "id": "sugar_fasting",
+     "type": "text",
+     "label": "Average fasting sugar, last 7 days"
+    },
+    {
+     "id": "sugar_pp",
+     "type": "text",
+     "label": "Average post-meal sugar, last 7 days"
+    },
+    {
+     "id": "sugar_morning",
+     "type": "single",
+     "label": "Morning sugar spikes?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "sugar_high_pp",
+     "type": "single",
+     "label": "High post-meal sugar?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "sugar_low",
+     "type": "single",
+     "label": "Low sugar episodes?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "sugar_low_details",
+     "type": "text",
+     "label": "Symptoms, frequency and lowest reading",
+     "showIf": {
+      "id": "sugar_low",
+      "value": "Yes"
+     }
+    },
+    {
+     "id": "hba1c",
+     "type": "text",
+     "label": "Latest HbA1c and date"
+    },
+    {
+     "id": "hba1c_3",
+     "type": "text",
+     "label": "HbA1c 3 months ago"
+    },
+    {
+     "id": "hba1c_6",
+     "type": "text",
+     "label": "HbA1c 6 months ago"
+    },
+    {
+     "id": "hba1c_high",
+     "type": "text",
+     "label": "Highest HbA1c ever"
+    },
+    {
+     "id": "bp",
+     "type": "text",
+     "label": "Recent blood pressure"
+    },
+    {
+     "id": "bp_range",
+     "type": "text",
+     "label": "Usual blood pressure range"
+    },
+    {
+     "id": "dizzy",
+     "type": "single",
+     "label": "Dizziness when standing?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "pulse",
+     "type": "text",
+     "label": "Resting pulse rate"
+    },
+    {
+     "id": "palpitations",
+     "type": "single",
+     "label": "Palpitations or irregular heartbeat?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "weight_3",
+     "type": "text",
+     "label": "Weight 3 months ago"
+    },
+    {
+     "id": "weight_6",
+     "type": "text",
+     "label": "Weight 6 months ago"
+    },
+    {
+     "id": "spo2",
+     "type": "text",
+     "label": "SpO2, if checked"
+    },
+    {
+     "id": "ketone",
+     "type": "text",
+     "label": "Ketone level, if checked"
+    },
+    {
+     "id": "creatinine",
+     "type": "text",
+     "label": "Creatinine"
+    },
+    {
+     "id": "egfr",
+     "type": "text",
+     "label": "eGFR"
+    },
+    {
+     "id": "uric_acid",
+     "type": "text",
+     "label": "Uric acid"
+    },
+    {
+     "id": "other_reading",
+     "type": "text",
+     "label": "Any other reading you track"
+    }
+   ]
+  },
+  {
+   "id": "sleep",
+   "title": "Sleep, stress and mental wellbeing",
+   "fields": [
+    {
+     "id": "sleep_time",
+     "type": "time",
+     "label": "Usual sleep time"
+    },
+    {
+     "id": "wake_time",
+     "type": "time",
+     "label": "Usual wake-up time"
+    },
+    {
+     "id": "sleep_hours",
+     "type": "text",
+     "label": "Average sleep hours"
+    },
+    {
+     "id": "sleep_quality",
+     "type": "single",
+     "label": "Sleep quality",
+     "options": [
+      "Good",
+      "Average",
+      "Poor",
+      "Very poor"
+     ]
+    },
+    {
+     "id": "sleep_difficulty",
+     "type": "single",
+     "label": "Difficulty falling asleep?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "night_wake",
+     "type": "single",
+     "label": "Do you wake during the night?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "night_wake_times",
+     "type": "text",
+     "label": "How many times?",
+     "showIf": {
+      "id": "night_wake",
+      "value": "Yes"
+     }
+    },
+    {
+     "id": "night_urine",
+     "type": "text",
+     "label": "Night-time urination"
+    },
+    {
+     "id": "refreshed",
+     "type": "single",
+     "label": "Do you wake feeling refreshed?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "snore",
+     "type": "single",
+     "label": "Do you snore?",
+     "options": [
+      "Yes",
+      "No",
+      "Not sure"
+     ]
+    },
+    {
+     "id": "gasp",
+     "type": "single",
+     "label": "Do you gasp or stop breathing during sleep?",
+     "options": [
+      "Yes",
+      "No",
+      "Not sure"
+     ]
+    },
+    {
+     "id": "apnoea",
+     "type": "single",
+     "label": "Diagnosed sleep apnoea?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "cpap",
+     "type": "single",
+     "label": "Do you use CPAP?",
+     "options": [
+      "Yes",
+      "No"
+     ],
+     "showIf": {
+      "id": "apnoea",
+      "value": "Yes"
+     }
+    },
+    {
+     "id": "daytime_sleep",
+     "type": "text",
+     "label": "Daytime sleepiness or napping"
+    },
+    {
+     "id": "sleep_aid",
+     "type": "text",
+     "label": "Sleeping medicine or sleep aid"
+    },
+    {
+     "id": "shift_work",
+     "type": "single",
+     "label": "Night or rotating shift work?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "sleep_disturb",
+     "type": "text",
+     "label": "What mainly disturbs your sleep?"
+    },
+    {
+     "id": "stress_level",
+     "type": "single",
+     "label": "Current stress level",
+     "options": [
+      "Low",
+      "Moderate",
+      "High",
+      "Overwhelming"
+     ]
+    },
+    {
+     "id": "stress_sources",
+     "type": "text",
+     "label": "Main sources of stress"
+    },
+    {
+     "id": "trauma",
+     "type": "single",
+     "label": "Major trauma, loss or a life-changing event in the last two years?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "trauma_details",
+     "type": "long",
+     "label": "Briefly explain",
+     "showIf": {
+      "id": "trauma",
+      "value": "Yes"
+     }
+    },
+    {
+     "id": "emotions",
+     "type": "multi",
+     "label": "Current emotional symptoms",
+     "other": true,
+     "options": [
+      "None",
+      "Constant worry",
+      "Racing thoughts",
+      "Panic attacks",
+      "Difficulty relaxing",
+      "Sadness or low mood",
+      "Loss of interest",
+      "Low motivation",
+      "Feeling hopeless"
+     ]
+    },
+    {
+     "id": "mental_diagnosis",
+     "type": "single",
+     "label": "Diagnosed with a mental health condition?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "mental_treatment",
+     "type": "text",
+     "label": "Current mental health medicine, counselling or therapy"
+    },
+    {
+     "id": "stress_manage",
+     "type": "text",
+     "label": "How do you usually manage stress?"
+    },
+    {
+     "id": "rate_emotion",
+     "type": "scale",
+     "label": "Rate your emotional wellbeing"
+    }
+   ]
+  },
+  {
+   "id": "gut",
+   "title": "Digestive and gut health",
+   "fields": [
+    {
+     "id": "bowel",
+     "type": "text",
+     "label": "Bowel movement frequency"
+    },
+    {
+     "id": "stool",
+     "type": "single",
+     "label": "Stool type",
+     "options": [
+      "Normal",
+      "Hard",
+      "Loose",
+      "Watery",
+      "Alternating"
+     ]
+    },
+    {
+     "id": "gut_symptoms",
+     "type": "multi",
+     "label": "Symptoms you have",
+     "other": true,
+     "options": [
+      "None",
+      "Constipation",
+      "Loose motions or diarrhoea",
+      "Acidity or heartburn",
+      "Abdominal pain or cramps",
+      "Bloating or gas",
+      "Heaviness after meals",
+      "Nausea or vomiting",
+      "Blood in stool",
+      "Black or tarry stool"
+     ]
+    },
+    {
+     "id": "gut_frequency",
+     "type": "text",
+     "label": "How often?"
+    },
+    {
+     "id": "appetite",
+     "type": "single",
+     "label": "Appetite",
+     "options": [
+      "Very low",
+      "Low",
+      "Normal",
+      "High",
+      "Uncontrolled"
+     ]
+    },
+    {
+     "id": "gut_diagnosed",
+     "type": "multi",
+     "label": "Diagnosed digestive conditions",
+     "other": true,
+     "options": [
+      "None",
+      "IBS",
+      "IBD",
+      "Crohn's disease",
+      "Ulcerative colitis",
+      "GERD",
+      "Gastritis",
+      "Ulcer",
+      "H. pylori",
+      "Celiac disease",
+      "Lactose intolerance",
+      "Gallstones",
+      "Pancreatitis"
+     ]
+    },
+    {
+     "id": "antibiotics",
+     "type": "single",
+     "label": "Antibiotic use in the last 6 months?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "acidity_medicine",
+     "type": "single",
+     "label": "Regular acidity medicines (e.g. Pantoprazole, Omeprazole)?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "probiotics",
+     "type": "single",
+     "label": "Probiotics or digestive enzymes?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "gut_foods",
+     "type": "text",
+     "label": "Foods that cause digestive symptoms"
+    }
+   ]
+  },
+  {
+   "id": "reports",
+   "title": "Lab test reports",
+   "fields": [
+    {
+     "id": "tests_done",
+     "type": "single",
+     "label": "Have you done any tests recently?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "report_files",
+     "type": "files",
+     "label": "Upload your lab reports",
+     "help": "HbA1c, fasting glucose, PP, insulin, C-peptide, lipid profile, thyroid, liver, kidney, vitamin D, B12, iron, HOMA-IR, hormonal panel or any other relevant test. Up to 10 files, PDF or photos."
+    }
+   ]
+  },
+  {
+   "id": "past",
+   "title": "Previous treatments you have tried",
+   "fields": [
+    {
+     "id": "past_treatments",
+     "type": "multi",
+     "label": "Select all that apply",
+     "other": true,
+     "options": [
+      "None",
+      "Prescription medicines",
+      "Insulin",
+      "Diet plan",
+      "Intermittent fasting",
+      "Extended fasting",
+      "Exercise programme",
+      "Yoga",
+      "Weight-loss programme",
+      "Herbal treatment",
+      "Ayurveda",
+      "Nutritional supplements",
+      "Counselling or stress management"
+     ]
+    },
+    {
+     "id": "past_improved",
+     "type": "long",
+     "label": "What improved?"
+    },
+    {
+     "id": "past_not_improved",
+     "type": "long",
+     "label": "What did not improve?"
+    },
+    {
+     "id": "past_why_stop",
+     "type": "long",
+     "label": "Why did you stop the treatment?"
+    },
+    {
+     "id": "past_remained",
+     "type": "single",
+     "label": "Did the improvement remain after stopping?",
+     "options": [
+      "Yes",
+      "No",
+      "Partially",
+      "Not applicable"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "diet",
+   "title": "Diet and eating pattern",
+   "fields": [
+    {
+     "id": "diet_type",
+     "type": "single",
+     "label": "Diet type",
+     "other": true,
+     "options": [
+      "Vegetarian",
+      "Vegan",
+      "Eggetarian",
+      "Non-Vegetarian",
+      "Pescatarian",
+      "Mixed"
+     ]
+    },
+    {
+     "id": "food_culture",
+     "type": "text",
+     "label": "Regional or cultural food preference"
+    },
+    {
+     "id": "meals_count",
+     "type": "text",
+     "label": "Number of meals per day"
+    },
+    {
+     "id": "first_meal",
+     "type": "time",
+     "label": "First meal time"
+    },
+    {
+     "id": "last_meal",
+     "type": "time",
+     "label": "Last meal time"
+    },
+    {
+     "id": "late_eating",
+     "type": "single",
+     "label": "Late-night eating?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "breakfast",
+     "type": "text",
+     "label": "Usual breakfast"
+    },
+    {
+     "id": "lunch",
+     "type": "text",
+     "label": "Usual lunch"
+    },
+    {
+     "id": "dinner",
+     "type": "text",
+     "label": "Usual dinner"
+    },
+    {
+     "id": "snacks",
+     "type": "text",
+     "label": "Usual snacks"
+    },
+    {
+     "id": "tea_coffee",
+     "type": "text",
+     "label": "Tea or coffee per day"
+    },
+    {
+     "id": "sweetener",
+     "type": "single",
+     "label": "Do you add sugar, jaggery, honey or sweetener?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "fried",
+     "type": "single",
+     "label": "Fried food",
+     "options": [
+      "Never",
+      "Occasionally",
+      "Weekly",
+      "Daily"
+     ]
+    },
+    {
+     "id": "sweets",
+     "type": "single",
+     "label": "Sweets, desserts or bakery food",
+     "options": [
+      "Never",
+      "Occasionally",
+      "Weekly",
+      "Daily"
+     ]
+    },
+    {
+     "id": "packaged",
+     "type": "single",
+     "label": "Packaged or processed food",
+     "options": [
+      "Never",
+      "Occasionally",
+      "Weekly",
+      "Daily"
+     ]
+    },
+    {
+     "id": "outside",
+     "type": "single",
+     "label": "Restaurant, takeaway or outside food",
+     "options": [
+      "Never",
+      "Occasionally",
+      "Weekly",
+      "Daily"
+     ]
+    },
+    {
+     "id": "water",
+     "type": "text",
+     "label": "Water intake per day"
+    },
+    {
+     "id": "food_intolerance",
+     "type": "text",
+     "label": "Food allergies or intolerances"
+    },
+    {
+     "id": "food_restrictions",
+     "type": "text",
+     "label": "Religious or cultural dietary restrictions"
+    },
+    {
+     "id": "food_dislikes",
+     "type": "text",
+     "label": "Foods you dislike or cannot eat"
+    },
+    {
+     "id": "cravings",
+     "type": "text",
+     "label": "Foods you crave most"
+    },
+    {
+     "id": "alcohol",
+     "type": "text",
+     "label": "Alcohol use and quantity"
+    },
+    {
+     "id": "tobacco",
+     "type": "text",
+     "label": "Smoking or tobacco use"
+    },
+    {
+     "id": "diet_before",
+     "type": "single",
+     "label": "Have you tried any diet or fasting plan before?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "diet_before_details",
+     "type": "long",
+     "label": "Type of plan, the result, and why you stopped",
+     "showIf": {
+      "id": "diet_before",
+      "value": "Yes"
+     }
+    },
+    {
+     "id": "eating_disorder",
+     "type": "single",
+     "label": "Any history of an eating disorder or disordered eating?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lifestyle",
+   "title": "Lifestyle and physical activity",
+   "fields": [
+    {
+     "id": "exercise_now",
+     "type": "single",
+     "label": "Do you exercise regularly?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "exercise_type",
+     "type": "multi",
+     "label": "Type",
+     "other": true,
+     "options": [
+      "Walking",
+      "Running",
+      "Gym",
+      "Yoga",
+      "Swimming",
+      "Cycling",
+      "Sports",
+      "Home workout"
+     ],
+     "showIf": {
+      "id": "exercise_now",
+      "value": "Yes"
+     }
+    },
+    {
+     "id": "exercise_days",
+     "type": "text",
+     "label": "Days per week",
+     "showIf": {
+      "id": "exercise_now",
+      "value": "Yes"
+     }
+    },
+    {
+     "id": "exercise_minutes",
+     "type": "text",
+     "label": "Minutes per session",
+     "showIf": {
+      "id": "exercise_now",
+      "value": "Yes"
+     }
+    },
+    {
+     "id": "exercise_timing",
+     "type": "text",
+     "label": "Timing",
+     "showIf": {
+      "id": "exercise_now",
+      "value": "Yes"
+     }
+    },
+    {
+     "id": "exercise_why_not",
+     "type": "single",
+     "label": "Main reason for no regular exercise",
+     "other": true,
+     "options": [
+      "No time",
+      "Too tired",
+      "Health issues",
+      "Don't know what to do",
+      "No motivation"
+     ],
+     "showIf": {
+      "id": "exercise_now",
+      "value": "No"
+     }
+    },
+    {
+     "id": "sitting",
+     "type": "text",
+     "label": "Total sitting hours per day"
+    },
+    {
+     "id": "screen",
+     "type": "text",
+     "label": "Screen time per day"
+    },
+    {
+     "id": "movement",
+     "type": "multi",
+     "label": "Other daily movement",
+     "other": true,
+     "options": [
+      "Household work",
+      "Walking during work",
+      "Climbing stairs"
+     ]
+    },
+    {
+     "id": "limits",
+     "type": "long",
+     "label": "Physical limitations, joint pain or injuries that restrict movement"
+    }
+   ]
+  },
+  {
+   "id": "family",
+   "title": "Family health history",
+   "note": "Parents and grandparents on both sides. Write who has it, for example Father, Maternal grandmother. Leave blank if nobody.",
+   "fields": [
+    {
+     "id": "fam_diabetes",
+     "type": "text",
+     "label": "Diabetes"
+    },
+    {
+     "id": "fam_bp",
+     "type": "text",
+     "label": "High blood pressure"
+    },
+    {
+     "id": "fam_heart",
+     "type": "text",
+     "label": "Heart disease, heart attack or bypass (age at diagnosis if known)"
+    },
+    {
+     "id": "fam_thyroid",
+     "type": "text",
+     "label": "Thyroid disorders"
+    },
+    {
+     "id": "fam_pcos",
+     "type": "text",
+     "label": "PCOS / PCOD or hormonal issues"
+    },
+    {
+     "id": "fam_cholesterol",
+     "type": "text",
+     "label": "High cholesterol"
+    },
+    {
+     "id": "fam_obesity",
+     "type": "text",
+     "label": "Obesity"
+    },
+    {
+     "id": "fam_autoimmune",
+     "type": "text",
+     "label": "Autoimmune diseases"
+    },
+    {
+     "id": "fam_cancer",
+     "type": "text",
+     "label": "Cancer (type)"
+    },
+    {
+     "id": "fam_kidney",
+     "type": "text",
+     "label": "Kidney disease"
+    },
+    {
+     "id": "fam_liver",
+     "type": "text",
+     "label": "Liver disease"
+    },
+    {
+     "id": "fam_mental",
+     "type": "text",
+     "label": "Mental health conditions"
+    },
+    {
+     "id": "fam_other",
+     "type": "text",
+     "label": "Other genetic or familial conditions"
+    }
+   ]
+  },
+  {
+   "id": "women",
+   "title": "Hormonal health for women",
+   "gender": "Female",
+   "fields": [
+    {
+     "id": "w_status",
+     "type": "single",
+     "label": "Menstrual status",
+     "options": [
+      "Regular periods",
+      "Irregular periods",
+      "Menopause",
+      "Post-menopause"
+     ]
+    },
+    {
+     "id": "w_cycle",
+     "type": "text",
+     "label": "Cycle length (days)"
+    },
+    {
+     "id": "w_duration",
+     "type": "text",
+     "label": "Period duration (days)"
+    },
+    {
+     "id": "w_flow",
+     "type": "single",
+     "label": "Flow",
+     "options": [
+      "Scanty",
+      "Normal",
+      "Heavy"
+     ]
+    },
+    {
+     "id": "w_irregular",
+     "type": "text",
+     "label": "Irregularity pattern, if any"
+    },
+    {
+     "id": "w_last",
+     "type": "text",
+     "label": "Last menstrual period date"
+    },
+    {
+     "id": "w_started",
+     "type": "text",
+     "label": "Age periods started"
+    },
+    {
+     "id": "w_pain",
+     "type": "single",
+     "label": "Menstrual pain or cramps",
+     "options": [
+      "None",
+      "Mild",
+      "Moderate",
+      "Severe"
+     ]
+    },
+    {
+     "id": "w_pms",
+     "type": "multi",
+     "label": "PMS symptoms",
+     "other": true,
+     "options": [
+      "None",
+      "Mood changes",
+      "Breast tenderness",
+      "Bloating",
+      "Cravings"
+     ]
+    },
+    {
+     "id": "w_pcos",
+     "type": "text",
+     "label": "PCOD / PCOS diagnosis (when)"
+    },
+    {
+     "id": "w_thyroid",
+     "type": "text",
+     "label": "Thyroid diagnosis (when and type)"
+    },
+    {
+     "id": "w_thyroid_med",
+     "type": "text",
+     "label": "Current thyroid medication (name and dose)"
+    },
+    {
+     "id": "w_pregnant",
+     "type": "single",
+     "label": "Currently pregnant?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "w_planning",
+     "type": "single",
+     "label": "Planning pregnancy in the next 6-12 months?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "w_breastfeeding",
+     "type": "single",
+     "label": "Currently breastfeeding?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "w_children",
+     "type": "text",
+     "label": "Number of pregnancies and children"
+    },
+    {
+     "id": "w_miscarriage",
+     "type": "text",
+     "label": "Miscarriages or pregnancy complications"
+    },
+    {
+     "id": "w_gestational",
+     "type": "single",
+     "label": "History of gestational diabetes?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "w_menopause",
+     "type": "multi",
+     "label": "Menopause or perimenopause symptoms",
+     "other": true,
+     "options": [
+      "None",
+      "Hot flashes",
+      "Night sweats",
+      "Mood changes",
+      "Weight gain",
+      "Low libido",
+      "Vaginal dryness"
+     ]
+    },
+    {
+     "id": "w_menopause_age",
+     "type": "text",
+     "label": "Age at menopause, if applicable"
+    },
+    {
+     "id": "w_hrt",
+     "type": "text",
+     "label": "Hormone replacement therapy (type)"
+    },
+    {
+     "id": "w_breast",
+     "type": "single",
+     "label": "Breast lumps or fibrocystic breasts?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "w_hormonal",
+     "type": "multi",
+     "label": "Diagnosed hormonal conditions",
+     "other": true,
+     "options": [
+      "None",
+      "Endometriosis",
+      "PCOS",
+      "Fibroids"
+     ]
+    },
+    {
+     "id": "w_hair",
+     "type": "text",
+     "label": "Excess facial or body hair (where)"
+    },
+    {
+     "id": "w_hairloss",
+     "type": "text",
+     "label": "Scalp hair loss severity"
+    },
+    {
+     "id": "w_skin",
+     "type": "multi",
+     "label": "Skin issues",
+     "other": true,
+     "options": [
+      "None",
+      "Acne",
+      "Dark patches",
+      "Dry skin"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "men",
+   "title": "Hormonal health for men",
+   "gender": "Male",
+   "fields": [
+    {
+     "id": "m_energy",
+     "type": "single",
+     "label": "Energy level through the day",
+     "options": [
+      "Very low",
+      "Low",
+      "Moderate",
+      "Good",
+      "Excellent"
+     ]
+    },
+    {
+     "id": "m_libido",
+     "type": "single",
+     "label": "Libido or sexual drive",
+     "options": [
+      "Very low",
+      "Low",
+      "Normal",
+      "High"
+     ]
+    },
+    {
+     "id": "m_ed",
+     "type": "text",
+     "label": "Erectile dysfunction or difficulty (yes / no / details)"
+    },
+    {
+     "id": "m_morning",
+     "type": "single",
+     "label": "Morning erections present regularly?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "m_muscle",
+     "type": "single",
+     "label": "Muscle mass",
+     "options": [
+      "Decreasing",
+      "Stable",
+      "Increasing"
+     ]
+    },
+    {
+     "id": "m_hair",
+     "type": "single",
+     "label": "Facial and body hair growth",
+     "options": [
+      "Normal",
+      "Reducing"
+     ]
+    },
+    {
+     "id": "m_breast",
+     "type": "text",
+     "label": "Gynecomastia or breast tissue development (yes / no / details)"
+    },
+    {
+     "id": "m_mood",
+     "type": "text",
+     "label": "Mood changes, irritability or depression (yes / no / details)"
+    },
+    {
+     "id": "m_testosterone",
+     "type": "text",
+     "label": "Diagnosed low testosterone or hormonal issue (yes / no / details)"
+    },
+    {
+     "id": "m_prostate",
+     "type": "multi",
+     "label": "Prostate issues",
+     "options": [
+      "None",
+      "Frequent urination",
+      "Difficulty urinating",
+      "Diagnosed enlarged prostate"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "organs",
+   "title": "Organ health and complication symptoms",
+   "note": "Tick everything you have.",
+   "fields": [
+    {
+     "id": "o_diabetes",
+     "type": "multi",
+     "label": "Diabetes-related",
+     "options": [
+      "Tingling, numbness or burning in hands or feet",
+      "Vision changes, blurry vision or eye problems",
+      "Diabetic retinopathy diagnosed",
+      "Foot wounds, ulcers or slow-healing injuries",
+      "Swelling in feet, legs or ankles",
+      "Frequent urination, especially at night",
+      "Excessive thirst",
+      "Unexplained weight loss or gain",
+      "Recurrent infections (UTI, skin, fungal or other)"
+     ]
+    },
+    {
+     "id": "o_heart",
+     "type": "multi",
+     "label": "Heart",
+     "options": [
+      "Chest pain, discomfort or pressure",
+      "Breathlessness on exertion or at rest",
+      "Palpitations or irregular heartbeat",
+      "Dizziness or fainting episodes",
+      "Leg pain while walking that improves with rest",
+      "History of heart attack or cardiac event",
+      "History of angioplasty, stents or bypass surgery"
+     ]
+    },
+    {
+     "id": "o_liver",
+     "type": "multi",
+     "label": "Liver",
+     "options": [
+      "Right upper abdomen discomfort or pain",
+      "Fatty liver diagnosed",
+      "Elevated liver enzymes in reports",
+      "Yellowing of eyes or skin"
+     ]
+    },
+    {
+     "id": "o_kidney",
+     "type": "multi",
+     "label": "Kidney",
+     "options": [
+      "Foamy or bubbly urine",
+      "Blood in urine",
+      "Reduced urine output",
+      "Swelling around eyes or face",
+      "Elevated creatinine or urea in reports",
+      "Protein in urine"
+     ]
+    },
+    {
+     "id": "o_thyroid",
+     "type": "multi",
+     "label": "Thyroid",
+     "options": [
+      "Weight gain despite eating less, or weight loss despite eating more",
+      "Hair fall from scalp",
+      "Constant fatigue and low energy",
+      "Feeling very cold or very hot",
+      "Dry skin and brittle nails",
+      "Constipation or loose motions",
+      "Voice changes or neck swelling"
+     ]
+    },
+    {
+     "id": "o_joints",
+     "type": "multi",
+     "label": "Joints and bones",
+     "options": [
+      "Joint pain or stiffness",
+      "Morning stiffness in joints",
+      "Swelling in joints",
+      "Back pain or neck pain",
+      "Bone pain or easily fractured bones",
+      "Osteoporosis or low bone density diagnosed"
+     ]
+    },
+    {
+     "id": "o_nerves",
+     "type": "multi",
+     "label": "Nerves and brain",
+     "options": [
+      "Frequent headaches or migraines",
+      "Dizziness or vertigo",
+      "Memory issues, brain fog or difficulty concentrating",
+      "Tremors or shaking",
+      "Balance issues or coordination problems"
+     ]
+    },
+    {
+     "id": "o_skin",
+     "type": "multi",
+     "label": "Skin",
+     "options": [
+      "Dark patches on skin (especially neck or underarms)",
+      "Skin tags",
+      "Excessive dryness or itching",
+      "Rashes, eczema or psoriasis",
+      "Recurrent fungal infections",
+      "Slow healing of cuts or wounds"
+     ]
+    },
+    {
+     "id": "o_lungs",
+     "type": "multi",
+     "label": "Breathing",
+     "options": [
+      "Shortness of breath",
+      "Wheezing or asthma",
+      "Chronic cough"
+     ]
+    },
+    {
+     "id": "o_details",
+     "type": "long",
+     "label": "Details: which joints, how many times at night, fatty liver grade and when"
+    },
+    {
+     "id": "o_other",
+     "type": "long",
+     "label": "Any other or unusual symptom"
+    }
+   ]
+  },
+  {
+   "id": "readiness",
+   "title": "Readiness and commitment",
+   "fields": [
+    {
+     "id": "barriers",
+     "type": "long",
+     "label": "What stops you from improving your health?"
+    },
+    {
+     "id": "help",
+     "type": "multi",
+     "label": "What would help you the most?",
+     "other": true,
+     "options": [
+      "Simple meal plans that fit my schedule",
+      "Family-friendly recipes everyone can eat",
+      "Quick home workout routines",
+      "Budget-friendly food options",
+      "Daily accountability and motivation",
+      "Clear step-by-step guidance",
+      "Flexible timing options",
+      "Support group or community",
+      "Education about why changes matter",
+      "Help managing stress and emotions"
+     ]
+    },
+    {
+     "id": "prioritise",
+     "type": "single",
+     "label": "Will you put your health ahead of social events, outside food or convenience during treatment?",
+     "options": [
+      "Yes, fully committed",
+      "Yes, but with some flexibility needed",
+      "Not sure yet",
+      "Difficult due to personal situation"
+     ]
+    },
+    {
+     "id": "hours_week",
+     "type": "single",
+     "label": "Hours per week you can give to your health",
+     "options": [
+      "Less than 2",
+      "2 to 4",
+      "5 to 7",
+      "8 to 10",
+      "More than 10"
+     ]
+    },
+    {
+     "id": "motivated",
+     "type": "single",
+     "label": "Are you motivated and ready to reverse your condition from the root cause?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "commit_90",
+     "type": "single",
+     "label": "Can you follow a structured treatment protocol for at least 90 days?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "family_support",
+     "type": "single",
+     "label": "Do you have family support at home?",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "id": "start_when",
+     "type": "single",
+     "label": "How soon do you want to start your reversal journey?",
+     "required": true,
+     "options": [
+      "According to the slots",
+      "Within 3 days",
+      "This week",
+      "Later or not urgent currently"
+     ]
+    },
+    {
+     "id": "intensity",
+     "type": "single",
+     "label": "How intensive a reversal protocol are you ready for?",
+     "required": true,
+     "other": true,
+     "options": [
+      "Foundation: early stage or mild, gradual, easier to follow",
+      "Advanced: moderate or long-term conditions, structured, steady results",
+      "Intensive: severe or complicated cases, strict protocol, high commitment",
+      "Let the physician decide"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "routine",
+   "title": "Daily routine and timings",
+   "fields": [
+    {
+     "id": "r_wake",
+     "type": "time",
+     "label": "Wake-up time"
+    },
+    {
+     "id": "r_morning",
+     "type": "text",
+     "label": "Morning routine"
+    },
+    {
+     "id": "r_breakfast",
+     "type": "time",
+     "label": "Breakfast time"
+    },
+    {
+     "id": "r_midmorning",
+     "type": "time",
+     "label": "Mid-morning snack time, if any"
+    },
+    {
+     "id": "r_lunch",
+     "type": "time",
+     "label": "Lunch time"
+    },
+    {
+     "id": "r_evening",
+     "type": "time",
+     "label": "Evening snack or tea time"
+    },
+    {
+     "id": "r_dinner",
+     "type": "time",
+     "label": "Dinner time"
+    },
+    {
+     "id": "r_sleep",
+     "type": "time",
+     "label": "Sleep time"
+    },
+    {
+     "id": "r_work",
+     "type": "text",
+     "label": "Work hours"
+    },
+    {
+     "id": "r_sitting",
+     "type": "text",
+     "label": "Daily sitting hours at work"
+    },
+    {
+     "id": "r_commute",
+     "type": "text",
+     "label": "Commute time and mode"
+    },
+    {
+     "id": "r_exercise",
+     "type": "text",
+     "label": "Time available for exercise (slot and duration)"
+    },
+    {
+     "id": "r_cook",
+     "type": "text",
+     "label": "Meal prep time, and who cooks"
+    },
+    {
+     "id": "r_weekend",
+     "type": "single",
+     "label": "Weekend schedule",
+     "options": [
+      "Same as weekday",
+      "Different"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "exercise",
+   "title": "Exercise preference",
+   "fields": [
+    {
+     "id": "e_types",
+     "type": "multi",
+     "label": "Exercise you prefer and can really follow",
+     "other": true,
+     "options": [
+      "Walking or brisk walking",
+      "Running or jogging",
+      "Home workout (bodyweight)",
+      "Gym / weight training",
+      "Yoga asanas and pranayama",
+      "Pilates",
+      "Cycling",
+      "Swimming",
+      "Dancing or Zumba",
+      "Sports",
+      "Functional training or HIIT",
+      "Low-impact or chair exercises"
+     ]
+    },
+    {
+     "id": "e_equipment",
+     "type": "text",
+     "label": "Do you have a gym or any workout equipment at home?"
+    },
+    {
+     "id": "e_slot",
+     "type": "single",
+     "label": "Best time for exercise",
+     "options": [
+      "Morning",
+      "Evening",
+      "Either / flexible"
+     ]
+    },
+    {
+     "id": "e_limits",
+     "type": "long",
+     "label": "If you cannot exercise because of pain, injury, surgery, weakness or medical reasons, please explain"
+    }
+   ]
+  },
+  {
+   "id": "more",
+   "title": "Your questions and anything else",
+   "fields": [
+    {
+     "id": "query",
+     "type": "long",
+     "label": "Any personal query or personalisation request?",
+     "help": "Food preferences, medicine concerns, work timing, exercise limits, budget, family situation or anything you need."
+    },
+    {
+     "id": "past_history",
+     "type": "long",
+     "label": "Past medical history not mentioned above (surgeries, accidents, major illnesses)"
+    },
+    {
+     "id": "other_doctors",
+     "type": "long",
+     "label": "Ongoing treatment with other doctors or specialists"
+    },
+    {
+     "id": "genetic",
+     "type": "text",
+     "label": "Any genetic or rare conditions in you or your family"
+    },
+    {
+     "id": "work_health",
+     "type": "text",
+     "label": "Health challenges from your work (night shifts, travel, stress, sitting)"
+    },
+    {
+     "id": "living",
+     "type": "single",
+     "label": "Living situation",
+     "other": true,
+     "options": [
+      "Alone",
+      "With family",
+      "Hostel",
+      "Paying guest"
+     ]
+    },
+    {
+     "id": "meals_by",
+     "type": "single",
+     "label": "Who manages your meals?",
+     "other": true,
+     "options": [
+      "Self",
+      "Spouse",
+      "Parents",
+      "Cook",
+      "Mess",
+      "Outside"
+     ]
+    },
+    {
+     "id": "plan_preferences",
+     "type": "long",
+     "label": "Any preferences or requirements for your treatment plan"
+    },
+    {
+     "id": "doctor_questions",
+     "type": "long",
+     "label": "Questions you want to discuss with the doctor"
+    },
+    {
+     "id": "anything_else",
+     "type": "long",
+     "label": "Anything else you would like to share"
+    }
+   ]
+  }
+ ]
+}

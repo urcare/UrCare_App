@@ -8,6 +8,7 @@ import multer from 'multer';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { createServer as createViteServer } from 'vite';
 import { UAParser } from 'ua-parser-js';
+import { registerMaster } from './server/master';
 
 dotenv.config();
 
@@ -2414,10 +2415,15 @@ app.get('/api/access-status', requireUser(async (req, res, user) => {
     supabase.from('products').select('discount_price, price').eq('id', APP_ACCESS_PRODUCT_ID).maybeSingle(),
   ]);
   const price = Number(product?.discount_price ?? product?.price) || 499;
-  if (!APP_ACCESS_PAYWALL_ENABLED) return res.json({ required: false, hasAccess: true, price });
+  const signedUpAt = profileRow?.created_at || (user as any).created_at || new Date().toISOString();
+  // 1/3-month plans (server/master.ts): a running plan opens the app, and a plan
+  // can be made compulsory from the master admin. Anyone who paid the one-time
+  // unlock keeps access for good (checked below, same as before).
+  const plan = await masterApi.planAccess(user.id, signedUpAt);
+  if (!APP_ACCESS_PAYWALL_ENABLED && !plan?.required) return res.json({ required: false, hasAccess: true, price });
   if (APP_ACCESS_EXEMPT_EMAILS.has(String(user.email || '').toLowerCase())) return res.json({ required: false, hasAccess: true, price });
-  const createdAt = profileRow?.created_at || (user as any).created_at || new Date().toISOString();
-  if (new Date(createdAt) < new Date(APP_ACCESS_REQUIRED_SINCE)) return res.json({ required: false, hasAccess: true, price });
+  if (plan?.active) return res.json({ required: true, hasAccess: true, price, status: 'verified' });
+  if (!plan?.required && new Date(signedUpAt) < new Date(APP_ACCESS_REQUIRED_SINCE)) return res.json({ required: false, hasAccess: true, price });
 
   const { data: orders } = await supabase
     .from('orders')
@@ -2432,6 +2438,7 @@ app.get('/api/access-status', requireUser(async (req, res, user) => {
     required: true,
     hasAccess,
     price,
+    plans: !!plan?.required,
     status: hasAccess ? 'verified' : latest?.payment_status === ORDER_PAYMENT.pending ? 'pending' : latest?.payment_status === ORDER_PAYMENT.rejected ? 'rejected' : 'none',
     orderId: latest?.id || null,
   });
@@ -3239,7 +3246,7 @@ app.post('/api/payments/razorpay/webhook', async (req, res) => {
   if (!supabase) return res.status(503).end();
   const payment = req.body?.payload?.payment?.entity;
   if (['payment.captured', 'order.paid'].includes(req.body?.event) && payment?.order_id && payment?.id) {
-    try { await finalizeRazorpayOrder(supabase, payment.order_id, payment.id); }
+    try { if (!(await masterApi.finalizePlanPayment(payment.order_id, payment.id))) await finalizeRazorpayOrder(supabase, payment.order_id, payment.id); }
     catch (e: any) { console.error('Razorpay webhook failed:', e); return res.status(500).end(); }
   }
   res.json({ ok: true });
@@ -3875,6 +3882,7 @@ app.delete('/api/account', requireUser(async (req, res, user) => {
       console.warn('delete account: could not clear family links:', err);
     }
     for (const id of [...dependentIds, user.id]) {
+      await masterApi.forgetUser(id).catch((err) => console.warn('delete account: could not clear form data:', err));
       await deleteUserData(supabase, id);
       await supabase.from('family_members').delete().or(`primary_user_id.eq.${id},dependent_user_id.eq.${id}`);
       await supabase.from('family_chat_threads').delete().or(`user_a.eq.${id},user_b.eq.${id}`);
@@ -4563,6 +4571,12 @@ app.post('/api/admin/personalized-plan', requireAdmin(async (req, res) => {
   await createNotification(supabase, userId, 'system', 'Your personalized plan was updated', 'Your care team updated your diagnosis, treatment or daily plan.', {});
   res.json({ success: true, plan: data });
 }));
+
+// Treatment form, master admin, AI plan chat, 1/3-month plans and QR tracking.
+const masterApi = registerMaster(app, {
+  getSupabaseAdmin, requireUser, createNotification, getClaudeClient, getGroqClient, razorpayApi, razorpayEnabled, buildUserHealthContext,
+  razorpayKeyId: RAZORPAY_KEY_ID, razorpayKeySecret: RAZORPAY_KEY_SECRET, healthProfileDefaults: HEALTH_PROFILE_REQUIRED_DEFAULTS,
+});
 
 // Turns a multer upload failure (e.g. over the file-size limit) into a
 // plain JSON error like every other API response here, instead of falling

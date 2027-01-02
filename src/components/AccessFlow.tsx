@@ -14,6 +14,7 @@ import { ShineBorder } from './magicui/shine-border';
 import { BorderBeam } from './magicui/border-beam';
 import { getMyReports, getPaymentQrSettings, saveOrderAndReceiptToSupabase, AccessStatus } from '../utils/supabase';
 import { compressImageToDataUrl } from '../utils/compressImage';
+import { PlansPanel } from './PlansPanel';
 import { useLanguage } from '../context/LanguageContext';
 import { iosWording, doctorServicesEnabled } from './iosEdition';
 
@@ -300,6 +301,8 @@ const Paywall: React.FC<{
             <p className="text-xs text-zinc-500">{tr('The UrCare care team activates every new account. The app opens by itself once yours is ready.', 'UrCare केयर टीम हर नए अकाउंट को एक्टिवेट करती है। आपका अकाउंट तैयार होते ही ऐप अपने आप खुल जाएगी।')}</p>
             <button type="button" onClick={onRefresh} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-zinc-200 text-xs font-black text-zinc-700 cursor-pointer"><RefreshCw className="w-3.5 h-3.5" />{tr('Check again', 'फिर देखें')}</button>
           </div>
+        ) : status.plans ? (
+          <PlansPanel name={profile.name || account.displayName || ''} phone={profile.phone} tr={tr} onActive={onRefresh} />
         ) : (
         <div className="relative rounded-[1.5rem] bg-white border border-emerald-200 shadow-depth overflow-hidden">
           <ShineBorder borderWidth={2} duration={10} shineColor={['#34d399', '#fde68a', '#4ade80']} />

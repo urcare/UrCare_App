@@ -26,6 +26,7 @@ import { MyTimelineCard } from './MyTimelineCard';
 import { FoodScanCard } from './FoodScanCard';
 import { ReportPhotoViewer } from './ReportPhotoViewer';
 import { MyCareFilesPanel } from './MyCareFilesPanel';
+import { PlansPanel } from './PlansPanel';
 import { Logo } from './Logo';
 import { toDateKey } from './DailyCalendar';
 import { signOutUser, activePlanSections, addMealToLog, getMyOrders, getMyPrescriptions, getMyReports, deleteReport, updateReportText, getDailyPlan, getTaskCompletion, sendPlanReminder, logActivity, getMyQueueEntry, takePendingAdd, getNotifications, getIncomingFamilyCall, FamilyPerson } from '../utils/supabase';
@@ -1007,6 +1008,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </>)}
           </main>
         ) : activeTab === 'account' ? (
+          <>
           <AccountPage
             profile={profile}
             account={account}
@@ -1020,6 +1022,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
             onOpenFamily={() => setActiveTab('family')}
             prescriptions={prescriptions}
           />
+          <div className="w-full max-w-6xl mx-auto px-4 sm:px-8 pb-28 empty:hidden"><PlansPanel name={profile.name || account.displayName || ''} phone={profile.phone} tr={tr} /></div>
+          </>
         ) : (
           <main className="w-full max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6">
 

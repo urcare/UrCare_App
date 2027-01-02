@@ -17,6 +17,8 @@ import { loadAccountState } from './utils/accountState';
 import { getCurrentSession, onAuthStateChange, fetchProfileBundle, upsertProfile, verifySessionUser, signOutUser, completeNativeOAuthSignIn, getAccessStatus, AccessStatus, captureReferralFromUrl, claimStoredReferral, captureAddFromUrl } from './utils/supabase';
 import { lazyComponent, PageLoader } from './utils/lazyComponent';
 import { initAnalytics } from './utils/analytics';
+import { captureQrFromUrl, claimQrVisit, getWaitingForm, WaitingForm } from './utils/intake';
+import { IntakeWelcome } from './components/IntakeWelcome';
 
 // Loaded only when first opened (smaller, faster app start).
 const OnboardingFlow = lazyComponent<typeof import('./components/OnboardingFlow')['OnboardingFlow']>(() => import('./components/OnboardingFlow'), 'OnboardingFlow', <PageLoader />);
@@ -27,6 +29,7 @@ const AccessFlow = lazyComponent<typeof import('./components/AccessFlow')['Acces
 // remembered as soon as the app opens.
 captureReferralFromUrl();
 captureAddFromUrl();
+captureQrFromUrl();
 
 // The 3D body map pulls in three.js + react-three-fiber/drei — a sizeable
 // chunk that only the post-onboarding screen needs, so it's loaded lazily
@@ -138,7 +141,17 @@ function MainApp() {
   const [access, setAccess] = useState<AccessStatus | null>(null);
   const refreshAccess = useCallback(() => { getAccessStatus().then(setAccess); }, []);
   // Credit whoever's link brought this (new) account here.
-  useEffect(() => { if (account?.uid) claimStoredReferral(); }, [account?.uid]);
+  useEffect(() => { if (account?.uid) { claimStoredReferral(); claimQrVisit(); } }, [account?.uid]);
+  // The treatment form from urcare.org, if this person filled it: undefined while
+  // checking, null when there is none.
+  const [waitingForm, setWaitingForm] = useState<WaitingForm | null | undefined>(undefined);
+  useEffect(() => {
+    setWaitingForm(undefined);
+    if (!account?.uid) return;
+    let live = true;
+    getWaitingForm().then((f) => { if (live) setWaitingForm(f); });
+    return () => { live = false; };
+  }, [account?.uid]);
   useEffect(() => {
     if (account && profile) refreshAccess();
     else setAccess(null);
@@ -198,6 +211,26 @@ function MainApp() {
       <AuthScreen
         externalError={nativeAuthError}
       />
+    );
+  }
+
+  // 2b. Already filled the treatment form on urcare.org -> offer those answers.
+  // New accounts wait for this check, so onboarding never opens and then jumps.
+  if (waitingForm) {
+    return (
+      <IntakeWelcome
+        form={waitingForm}
+        hasProfile={!!profile}
+        onUsed={async () => { await loadFromSession(account.uid, account.email); setWaitingForm(null); }}
+        onSkip={() => setWaitingForm(null)}
+      />
+    );
+  }
+  if (!profile && waitingForm === undefined) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC] text-emerald-600 flex items-center justify-center">
+        <div className="w-9 h-9 rounded-full border-3 border-emerald-600 border-t-transparent animate-spin" />
+      </div>
     );
   }
 

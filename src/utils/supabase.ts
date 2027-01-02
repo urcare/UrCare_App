@@ -1540,6 +1540,8 @@ export interface AccessStatus {
   required: boolean;
   hasAccess: boolean;
   price?: number;
+  /** True when a 1/3-month plan (not the one-time unlock) opens the app. */
+  plans?: boolean;
   status?: 'none' | 'pending' | 'verified' | 'rejected';
   orderId?: string | null;
 }
